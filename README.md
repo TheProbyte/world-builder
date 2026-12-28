@@ -17,6 +17,10 @@ Open `index.html` in Chrome, Edge or Safari. There is nothing to install, but it
 
 H.264 MP4, 24 fps, no sound, 2 to 30 seconds, up to 1080p. That fits the published Seedance 2.5 reference-video limits on [fal.ai](https://fal.ai/models/bytedance/seedance-2.5/reference-to-video/llms.txt): MP4 or MOV, 1.8 to 30.2 s, 24 to 60 fps, at most 200 MB. Other apps may set their own limits.
 
+## On a computer
+
+Shift-click or Shift-drag selects several things. **G**, **R** and **S** move, rotate and scale with the mouse; X, Y or Z locks an axis, and typing a number sets the exact amount. Hold the right mouse button with W A S D to fly. In the timeline, Ctrl+scroll zooms, Shift selects several keys, Alt-drag copies them, and Ctrl+C and Ctrl+V move them to another time or another object. **Ctrl+K** finds any command by name, and Help lists every shortcut.
+
 ## On a phone
 
 Swipe the timeline under the fixed playhead and pinch it to zoom. Tap a key or action to select it, then drag to retime it. The toolbar at the bottom changes with the selection. Turn the phone sideways to get the picture and controls side by side.
