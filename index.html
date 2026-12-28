@@ -46,6 +46,7 @@ header h1{font-size:15px;font-weight:600;margin:0 10px 0 4px;white-space:nowrap}
 #tags span{position:absolute;left:0;top:0;font-size:13px;font-weight:500;padding:0 7px;border-radius:4px;background:#1d1e20bf;color:#fff;pointer-events:none;white-space:nowrap}
 #bar>#hint{flex:1 1 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;color:var(--soft);font-size:13px}
 #pathbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);padding:8px 8px 8px 14px;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,.4);max-width:calc(100% - 20px)}
+#pathbar,#toast{width:max-content}
 #toast{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:#1d1e20;color:#fff;padding:9px 15px;border-radius:7px;max-width:calc(100% - 24px);z-index:5;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 #boot{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);padding:30px;z-index:9}
@@ -80,13 +81,14 @@ header h1{font-size:15px;font-weight:600;margin:0 10px 0 4px;white-space:nowrap}
 
 #time{grid-area:time;background:var(--panel);border-top:1px solid var(--line);display:flex;flex-direction:column;height:206px}
 #bar{display:flex;gap:6px;align-items:center;padding:7px 10px;overflow-x:auto;scrollbar-width:none;flex:none}
-#bar>*{flex:none}#clock{font-variant-numeric:tabular-nums;min-width:92px;text-align:center}
+#bar>*{flex:none}#clock{font-variant-numeric:tabular-nums;min-width:92px}
 #bar label{display:flex;align-items:center;gap:7px;color:var(--soft)}#bar input[type=number]{width:66px}
+.tr.two{height:44px}.two .actk{top:2px;height:19px;line-height:19px}.two .key{top:25px}.two .span{top:30px}
 #tl{flex:1;overflow:auto;position:relative;background:var(--bg);user-select:none;-webkit-user-select:none}
 .tr{display:grid;grid-template-columns:136px minmax(0,1fr);height:30px;border-bottom:1px solid var(--line)}
 .tr>b{font-weight:500;font-size:13px;padding:0 8px 0 10px;display:flex;align-items:center;gap:7px;background:var(--panel);cursor:pointer;overflow:hidden;white-space:nowrap}
 .tr.on>b{background:var(--blue)}
-.tk{position:relative;margin-right:18px;touch-action:none}
+.tk{position:relative;margin-right:18px;touch-action:pan-y}.key,.actk,.grip,.ruler .tk{touch-action:none}
 .tr.ruler{height:24px;position:sticky;top:0;z-index:3;background:var(--bg)}.ruler .tk{cursor:ew-resize}
 .ruler i{position:absolute;top:3px;font-style:normal;font-size:13px;color:var(--soft);transform:translateX(-50%);pointer-events:none}
 .shot{position:absolute;top:2px;bottom:2px;background:#5a6f94;border-radius:4px;padding:0 9px;display:flex;align-items:center;font-size:13px;overflow:hidden;white-space:nowrap;cursor:pointer;border:1px solid var(--bg)}
@@ -114,18 +116,49 @@ progress{width:100%;height:12px;accent-color:var(--blue)}
 dialog.big{width:min(920px,calc(100vw - 24px))}dialog h3{font-size:15px;font-weight:600;margin:20px 0 8px}dialog p{color:var(--soft)}
 .end{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 body.exporting #view canvas{object-fit:contain;background:#111;z-index:6}
-.only-s{display:none}
+.only-s,#dock,#phm{display:none}
+#tlw{flex:1;position:relative;min-height:0;display:flex}
+#phm{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--orange);pointer-events:none;z-index:4}#phm::before{content:"";position:absolute;left:-6px;top:0;border:7px solid transparent;border-top:9px solid var(--orange)}
+#tbub{position:absolute;top:-34px;transform:translateX(-50%);background:var(--orange);color:#1d1e20;font-weight:600;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:6px;pointer-events:none;z-index:8;white-space:nowrap}
+#dock{align-items:stretch}#dock>.fix{border-right:1px solid var(--line);padding:4px}#dock>.more{display:flex;gap:2px;overflow-x:auto;padding:4px 6px;scrollbar-width:none;overscroll-behavior:contain;flex:1}
+#dock button{flex-direction:column;gap:2px;min-width:62px;height:54px;padding:0 7px;font-size:13px;background:none;flex:none}#dock button.on{background:var(--raise);color:#9cc2ff}#dock .fix button{background:var(--blue)}#dock .fix button.back{background:var(--raise)}#dock svg.i{width:22px;height:22px}
+button,.seg,#panel,#dock{touch-action:manipulation}#dock>.more,#dock>.more button{touch-action:pan-x}
 @media(pointer:coarse){:root{--t:44px}}
 @media(max-width:1080px){header .txt{display:none}}
-@media(max-width:860px){
- body{grid-template:48px minmax(0,1fr) 52px auto/minmax(0,1fr);grid-template-areas:"top" "view" "rail" "time"}
- header h1,.wide{display:none}.only-s{display:inline-flex}
- header{gap:3px;padding:0 5px}header button{padding:0 9px}.seg button{padding:0 9px}
- #rail{flex-direction:row;border:0;border-top:1px solid var(--line);padding:4px 6px}#rail hr{display:none}
- #side{position:fixed;inset:auto 0 0 0;height:58vh;z-index:20;border-top:1px solid var(--line);box-shadow:0 -8px 30px #0007;transform:translateY(105%);visibility:hidden;transition:transform .2s}
- body.sheet #side{transform:none;visibility:visible}
- #time{height:172px}.tr{grid-template-columns:112px minmax(0,1fr)}
+/* phones: a fixed centre playhead with the timeline swiped underneath it, and a dock that follows the selection */
+@media(max-width:860px),(max-height:520px){
+ :root{--t:44px}
+ body{height:100dvh;overscroll-behavior:none;grid-template:48px minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"top" "view" "time" "dock"}
+ body.sheet{grid-template-rows:48px minmax(0,1fr) auto min(46dvh,430px);grid-template-areas:"top" "view" "time" "side"}
+ header h1,.wide,#rail,#hint,#bstart,#bpath,#bcut,#bdel,#bar>label,claude-share{display:none!important}.only-s{display:inline-flex}
+ header{gap:2px;padding:0 5px}header button{padding:0 9px}header>.bare{width:40px;padding:0}.seg button{padding:0 9px}
+ #dock{grid-area:dock;display:flex;background:var(--panel);border-top:1px solid var(--line)}
+ #side{display:none;border:0;border-top:1px solid var(--line)}
+ body.sheet #side{display:flex}body.sheet #dock,body.sheet #tlw{display:none}
+ #tabs button{font-size:14px}#tabs .go{flex:none;padding:0 14px;margin:0 2px 4px;min-height:38px;border-radius:6px;background:var(--blue);color:#fff;align-self:center}
+ #time{height:auto;min-height:0}#tlw{flex:none;height:clamp(116px,23dvh,196px)}
+ #bar{gap:4px;padding:3px 6px;overflow:hidden}#bar button{width:46px;padding:0}#bar #clock{width:auto;padding:0 6px}#bar #sp{flex:1}
+ #tl{touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:10px}#tl::-webkit-scrollbar{display:none}
+ #ph{display:none}#phm{display:block}
+ #toast{bottom:auto;top:10px}.gal{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}#pathmsg{font-size:14px;line-height:1.3}
+ .tr{display:flex;width:max-content;height:44px}.tr.two{height:56px}.tr.ruler{height:26px}
+ .tr>b{position:sticky;left:0;z-index:2;width:44px;flex:none;justify-content:center;padding:0;border-right:1px solid var(--line)}.tr>b .ln{display:none}.tr>b .dot{width:18px;height:18px}
+ .tk{flex:none;margin:0 var(--half) 0 calc(var(--half) - 44px);touch-action:pan-x pan-y;background:#303236}
+ .ruler .tk{background:none}
+ .shot{font-size:14px;border-radius:6px;top:3px;bottom:3px;padding:0 14px}
+ .grip{width:40px;margin-left:-20px;touch-action:none}.grip::after{left:16px;top:9px;bottom:9px;width:8px;border-radius:4px;box-shadow:0 0 0 2px var(--bg)}.grip.end::after{background:var(--orange)}
+ .key{width:20px;height:20px;margin-left:-10px;top:12px}.key::after{inset:-9px}.two .key{top:31px}.two .span{top:40px}.span{top:21px}
+ .key.on{box-shadow:0 0 0 3px #fff;z-index:2;touch-action:none}.key.on::after{inset:-15px}
+ .actk{top:9px;height:26px;line-height:26px;font-size:14px}.two .actk{top:2px;height:23px;line-height:23px}.actk.on{touch-action:none;z-index:2}.actk::after{content:"";position:absolute;inset:-4px -5px}
  input:not([type=range]):not([type=checkbox]),select,textarea{font-size:16px}
+ #panel{overscroll-behavior:contain}.key,.actk,.shot{cursor:pointer}
+}
+@media(max-width:374px){header>.bare{width:34px}.seg button{padding:0 7px}header .go{padding:0 9px}#bar button{width:38px}#bar{gap:2px}}
+/* phone on its side: picture left, controls right */
+@media(max-height:520px) and (orientation:landscape){
+ body{grid-template:44px minmax(0,1fr) auto/minmax(0,1fr) minmax(300px,43%);grid-template-areas:"top top" "view time" "view dock"}
+ body.sheet{grid-template:44px auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,43%);grid-template-areas:"top top" "view time" "view side"}
+ #time{border-left:1px solid var(--line)}#tlw{height:auto;flex:1 1 0;min-height:0}#dock,#side{border-left:1px solid var(--line)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -133,6 +166,7 @@ body.exporting #view canvas{object-fit:contain;background:#111;z-index:6}
 <body>
 <header>
   <h1>Blockout studio</h1>
+  <button class="bare only-s" data-act="scenes" id="bscenes" title="Scenes" aria-label="Scenes"></button>
   <button class="bare" id="undo" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
   <button class="bare" id="redo" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"></button>
   <span class="gap"></span>
@@ -147,7 +181,6 @@ body.exporting #view canvas{object-fit:contain;background:#111;z-index:6}
   <button class="bare wide" data-act="help" title="Controls and shortcuts">Help</button>
   <button class="bare wide" data-act="scenes" title="Open the scenes gallery">Scenes</button>
   <button class="bare wide" data-act="keep" title="Save this scene to your scenes (Ctrl+S)">Save</button>
-  <button class="only-s" data-act="sheet">Settings</button>
   <claude-share></claude-share>
   <button class="go" data-act="tab" data-v="export">Export</button>
   <input type="file" id="file" accept=".json,application/json" hidden>
@@ -167,16 +200,21 @@ body.exporting #view canvas{object-fit:contain;background:#111;z-index:6}
   <div id="bar">
     <button data-act="start" aria-label="Back to start" title="Back to start (Home)" id="bstart"></button>
     <button data-act="play" id="play" class="go" aria-label="Play" title="Play or pause (Space)"></button>
-    <span id="clock">0.00 s</span>
-    <button data-act="key" title="Remember where the selected object is right now (I)" id="bkey"></button>
+    <button class="bare" id="clock" data-act="tab" data-v="scene" title="Time. Press for scene length">0.00 s</button>
+    <span id="sp" class="only-s"></span>
+    <button data-act="hop" data-v="-1" id="bprev" class="only-s bare" aria-label="Previous key"></button>
+    <button data-act="key" title="Remember where the selected object is right now (I)" id="bkey" aria-label="Set key"></button>
+    <button data-act="hop" data-v="1" id="bnext" class="only-s bare" aria-label="Next key"></button>
+    <button data-act="zoom" id="bzoom" class="only-s bare" aria-label="Zoom timeline"></button>
     <button data-act="path" title="Click spots on the ground for the selected object to travel through (P)" id="bpath"></button>
     <button data-act="cut" title="Start a new shot with a new camera at the playhead (C)" id="bcut"></button>
     <button data-act="delKey" id="bdel" class="danger" hidden>Delete key</button>
     <label>Length <input type="number" id="dur" min="2" max="30" step="0.5"> s</label>
     <span id="hint"></span>
   </div>
-  <div id="tl"></div>
+  <div id="tlw"><div id="tl"></div><div id="phm"></div><div id="tbub" hidden></div></div>
 </section>
+<nav id="dock" aria-label="Tools for the selection"></nav>
 <dialog id="dlg"></dialog>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","mp4-muxer":"https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.mjs"}}</script>
@@ -203,6 +241,7 @@ const P={
   rot:'M20 12a8 8 0 1 1-2.6-5.9M20 3v5h-5',scale:'M4 20h7v-7H4zM11 13l8-8M13 5h6v6',plus:'M12 4v16M4 12h16',dup:'M8 8h12v12H8zM16 8V4H4v12h4',
   del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',focus:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M12 9v6M9 12h6',snap:'M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z',
   undo:'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',redo:'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',play:'M7 4l13 8-13 8z',pause:'M8 5v14M16 5v14',start:'M6 5v14M19 5L9 12l10 7z',
+  lift:'M12 3v14M12 3l-4 4M12 3l4 4M6 21h12',back:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',edit:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',lens:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',track:'M12 3v4M12 17v4M3 12h4M17 12h4M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',zoom:'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21M7.500 10.500h6M10.500 7.500v6',sun:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
   key:'M12 4l8 8-8 8-8-8z',path:'M5 19c8 0 2-12 12-12M17 7l-3-3M17 7l-3 3M5 19h.01',cut:'M4 7h16v10H4zM12 4v16',
   person:'M12 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM12 7v8M7 10h10M12 15l-3 7M12 15l3 7',animal:'M4 10h11l3-4 3 2-2 3v3h-1l-1 6M6 14l-1 6M4 10v4h13M4 10L2 7',
   box:'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',wall:'M3 6h18v12H3zM3 12h18M9 6v6M15 12v6',door:'M3 21V4h18v17M9 21V9h6v12',window:'M3 5h18v14H3zM8 9h8v6H8zM12 9v6',
@@ -576,23 +615,26 @@ function drawTrails(){
 }
 
 /* controls. Listener order matters: gizmo, then ours, then orbit */
-const gizmo=new TransformControls(vcam,cv),gh=gizmo.getHelper();scene.add(gh);gizmo.setSize(.85);
+const gizmo=new TransformControls(vcam,cv),gh=gizmo.getHelper();scene.add(gh);const coarse=matchMedia('(pointer:coarse)').matches;gizmo.setSize(coarse?1.15:.85);
 let drag=null,orbiting=false,press=null,orbit;
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2(),hit3=V();
 const cast=e=>{const r=cv.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(ptr,vcam);return ray};
 function pick(e){
-  cast(e);const list=[...nodes.values()].filter(n=>n.root.visible).map(n=>n.root),h=ray.intersectObjects(list,true).filter(h=>h.object.isMesh)[0];if(!h)return null;
-  let o=h.object;while(o&&!o.userData.id)o=o.parent;return o&&{o:get(o.userData.id),at:h.point};
+  const list=[...nodes.values()].filter(n=>n.root.visible).map(n=>n.root),at=(x,y)=>{cast({clientX:x,clientY:y});const h=ray.intersectObjects(list,true).filter(h=>h.object.isMesh)[0];if(!h)return null;let o=h.object;while(o&&!o.userData.id)o=o.parent;return o&&{o:get(o.userData.id),at:h.point}};
+  const hit=at(e.clientX,e.clientY);if(e.pointerType!=='touch'||hit&&(isCast(hit.o)||hit.o.id===sel))return hit;
+  for(const d of[10,20])for(let a=0;a<8;a++){const h=at(e.clientX+d*C(a*PI/4),e.clientY+d*S(a*PI/4));if(h&&(isCast(h.o)||isCam(h.o)))return h} // fingers are wide: a near miss still finds the person
+  return hit;
 }
 const syncTarget=()=>{const c=liveCam();if(mode!=='cam'||!c)return;const e=evalCam(c,t,true);vcam.position.copy(e.p);vcam.quaternion.copy(e.q);vcam.updateMatrixWorld();const d=clamp(pivotFor(c,e.p,e.q,t).distanceTo(e.p),1,30);orbit.target.copy(e.p).addScaledVector(V(0,0,-1).applyQuaternion(e.q),d)};
 cv.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary){if(press)press.moved=true;if(drag)orbit.enabled=false;return} // second finger: pinch or slide the view, never a tap
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   $('add').hidden=true;if(playing&&mode==='cam')setPlay(false);
   press={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,btn:e.button};
   if(gizmo.dragging){orbit.enabled=false;press=null;return}
   orbit.enabled=true;if(e.button!==0||pathing){syncTarget();return}
   const h=pick(e);press.hit=h?.o||null;
-  if(h&&tool==='move'&&!isCam(h.o)&&(h.o.id===sel||isCast(h.o)||Math.max(...KINDS[h.o.kind].d.map((d,i)=>d*h.o.s[i]))<1.7)){ // big set pieces must be selected first, so orbiting never shoves a wall
+  if(h&&tool==='move'&&!isCam(h.o)&&(h.o.id===sel||e.pointerType!=='touch'&&(isCast(h.o)||Math.max(...KINDS[h.o.kind].d.map((d,i)=>d*h.o.s[i]))<1.7))){ // by touch, tap to select first. Big set pieces must be selected first, so orbiting never shoves a wall
     const q=evalObj(h.o,t);drag={o:h.o,at:h.at.clone(),p:q.p,plane:new THREE.Plane(V(0,1,0),-h.at.y)};orbit.enabled=false;cv.setPointerCapture(e.pointerId);
   }else syncTarget();
 });
@@ -608,6 +650,7 @@ addEventListener('pointermove',e=>{
     const s=v=>snap?Math.round(v*4)/4:v,p=[s(drag.p[0]+hit3.x-drag.at.x),drag.p[1],s(drag.p[2]+hit3.z-drag.at.z)];setPose(drag.o,{p})}
 });
 const up=e=>{
+  if(!e.isPrimary)return;
   if(drag){if(press?.moved)commit();drag=null;orbit.enabled=true}
   if(press&&!press.moved&&press.btn===0&&e.type==='pointerup'&&e.target===cv){if(pathing)pathClick(e);else select(press.hit?.id||0)}
   press=null;
@@ -617,16 +660,16 @@ gizmo.addEventListener('dragging-changed',e=>{orbit.enabled=!e.value;if(!e.value
 gizmo.addEventListener('objectChange',()=>{
   const o=get(sel),r=gizmo.object;if(!o||!r)return;
   if(isCam(o)){const f=interp(o,t).f;return setCamPose(o,r.position,r.quaternion,f)}
-  if(tool==='move')setPose(o,{p:r.position.toArray()});
+  if(tool==='move'||tool==='lift')setPose(o,{p:r.position.toArray()});
   if(tool==='rot'){if(o.face){o.face=false;const b=interp(o,t);o.keys.forEach(k=>k.r[1]=rnd(look(table(o).yaw,k.t)));toast('Turned off “face direction of travel” so you can aim by hand')}setPose(o,{r:[r.rotation.x,r.rotation.y,r.rotation.z]})}
   if(tool==='scale'){let s=r.scale.toArray().map(v=>Math.max(.05,Math.abs(v)));if(isP(o)){const b=evalObj(o,t).s[1],k=s.reduce((a,v)=>Math.abs(v-b)>Math.abs(a-b)?v:a,b);s=[k,k,k]}setPose(o,{s})}
 });
 function gizmoSet(){
-  const o=get(sel),n=nodes.get(sel),hide=!o||pathing||playing||tool==='sel'||(tool==='scale'&&KINDS[o.kind]?.fix)||(isCam(o)&&(tool==='scale'||(mode==='cam'&&liveCam()===o)));
+  const o=get(sel),n=nodes.get(sel),hide=!o||pathing||playing||tool==='sel'||(coarse&&tool==='move'&&!isCam(o))||(tool==='scale'&&KINDS[o.kind]?.fix)||(isCam(o)&&(tool==='scale'||(mode==='cam'&&liveCam()===o)));
   if(hide){if(gizmo.object)gizmo.detach();return}
   if(gizmo.object!==n.root)gizmo.attach(n.root);
-  gizmo.setMode({move:'translate',rot:'rotate',scale:'scale'}[tool]);gizmo.setSpace(tool==='move'?'world':'local');
-  const y=tool==='rot'&&isP(o);gizmo.showX=gizmo.showZ=!y;gizmo.showY=true;
+  gizmo.setMode({move:'translate',lift:'translate',rot:'rotate',scale:'scale'}[tool]);gizmo.setSpace(tool==='move'||tool==='lift'?'world':'local');
+  const y=tool==='rot'&&isP(o);gizmo.showX=gizmo.showZ=!y&&tool!=='lift';gizmo.showY=true;
   gizmo.setTranslationSnap(snap?.25:null);gizmo.setRotationSnap(snap?15*DEG:null);gizmo.setScaleSnap(null);
 }
 
@@ -718,7 +761,7 @@ function setView(v){
   wake();refresh();
 }
 let pathing=null;
-function pathDraw(){clear(sketch);if(!pathing)return;const all=[V(...pathing.from.p),...pathing.pts.map(p=>V(...p))].map(p=>p.add(V(0,.05,0)));sketch.add(line(all,'#ff9a3d'));all.forEach(p=>sketch.add(mesh(new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:'#ff9a3d'}),p.x,p.y,p.z)));$('pathmsg').textContent=pathing.pts.length?`${pathing.pts.length} ${pathing.pts.length===1?'spot':'spots'}. Click more, or finish.`:`Click where ${label(get(pathing.id))} should go`;wake()}
+function pathDraw(){clear(sketch);if(!pathing)return;const all=[V(...pathing.from.p),...pathing.pts.map(p=>V(...p))].map(p=>p.add(V(0,.05,0)));sketch.add(line(all,'#ff9a3d'));all.forEach(p=>sketch.add(mesh(new THREE.SphereGeometry(.12,12,10),new THREE.MeshBasicMaterial({color:'#ff9a3d'}),p.x,p.y,p.z)));$('pathmsg').textContent=pathing.pts.length?`${pathing.pts.length} ${pathing.pts.length===1?'spot':'spots'}. Add more, or finish.`:`Pick where ${label(get(pathing.id))} should go`;wake()}
 function pathClick(e){const y=pathing.from.p[1];cast(e);if(!ray.ray.intersectPlane(new THREE.Plane(V(0,1,0),-y),hit3)||hit3.distanceTo(ray.ray.origin)>150)return;const s=v=>rnd(snap?Math.round(v*4)/4:v);pathing.pts.push([s(hit3.x),y,s(hit3.z)]);pathDraw()}
 function endPath(ok){
   const q=pathing;pathing=null;clear(sketch);$('pathbar').hidden=true;
@@ -730,8 +773,13 @@ const spot=kind=>{const[w,,d]=KINDS[kind].d,back=KINDS[kind].back;const c=mode==
 function bakeMove(c){const[a,b]=shotRange(c,t),orb=c.move.startsWith('orbit'),n=c.move==='static'?1:orb?12:c.move==='vertigo'?6:2,ks=[];for(let i=0;i<n;i++){const tt=n===1?t:lerp(a,b-.001,i/(n-1)),e=evalCam({...c,follow:0,shake:0,look:0},tt),r=new THREE.Euler().setFromQuaternion(e.q,'YXZ');ks.push({t:rnd(tt),p:e.p.toArray().map(rnd),r:[r.x,r.y,r.z].map((v,j)=>rnd(i?near(v,ks[i-1].r[j]):v)),s:[1,1,1],f:rnd(e.f)})}c.keys=ks;if(orb)c.ease='steady';c.move='static'}
 const ACT={
   undo:()=>step(-1),redo:()=>step(1),view:b=>setView(b.dataset.v),tool:b=>{tool=b.dataset.v;touch();refresh()},snap:()=>{snap=!snap;refresh();wake()},
-  tab:b=>{tab=b.dataset.v;if(b.dataset.v==='camera'&&!isCam(get(sel)))sel=liveCam().id;if(innerWidth<=860)document.body.classList.add('sheet');touch();refresh()},
-  sheet:()=>document.body.classList.toggle('sheet'),closeSheet:()=>document.body.classList.remove('sheet'),
+  tab:b=>{tab=b.dataset.v;if(b.dataset.v==='camera'&&!isCam(get(sel)))sel=liveCam().id;if(mob())document.body.classList.add('sheet');touch();refresh()},
+  closeSheet:()=>{document.body.classList.remove('sheet');refresh()},
+  sec:b=>{const[a,h]=b.dataset.v.split(':');goSec=h;ACT.tab({dataset:{v:a}})},
+  deselect:()=>{if(selKey)selKey=null;else sel=0;touch();refresh()},
+  hop:b=>{const d=+b.dataset.v,o=get(sel),T=[0,doc.dur,...(o&&!isCam(o)?[...o.keys,...(o.acts||[])]:[...doc.cuts,...(o?.keys||[])]).map(k=>k.t)].filter(x=>x<=doc.dur&&(d>0?x>t+.02:x<t-.02));if(!T.length)return;if(playing)setPlay(false);t=d>0?Math.min(...T):Math.max(...T);glide();refresh()},
+  zoom:()=>{const f=fitPps();pps=pps<f*1.2?70:pps<100?150:f;zoomed();timeline()},
+  nudge:b=>{const q=keyItem();if(!q)return;const v=rnd(clamp(Math.round((q.item.t+ +b.dataset.v/doc.fps)*doc.fps)/doc.fps,q.min,q.max));q.item.t=v;selKey.t=v;t=v;touch();glide();commit()},
   addMenu:()=>{$('add').hidden=!$('add').hidden},
   add:b=>{const k=b.dataset.v;$('add').hidden=true;if(k==='cam')return ACT.cut();const o=mk(doc,k,{p:spot(k)});if(k==='sea'&&doc.floor==='checker'){doc.floor='sand';lightUp()}sync();sel=o.id;tab='object';commit()},
   dup:()=>{const o=get(sel);if(!o)return;const n=structuredClone(o);n.id=doc.next++;const sh=isCam(o)?0:1;n.p[0]+=sh;n.keys.forEach(k=>k.p[0]+=sh);if(isP(o)){n.color=CAST.find(c=>!doc.objs.some(x=>isP(x)&&x.color===c))||o.color}if(isCam(o))n.name='Cam '+(cams().length+1);else if(n.name)n.name+=' copy';doc.objs.push(n);sync();sel=n.id;commit();if(isCam(o))toast('Camera copied. Pick it for a shot under “Camera in this shot”.')},
@@ -739,11 +787,11 @@ const ACT={
     doc.objs=doc.objs.filter(x=>x!==o);if(isCam(o)){doc.cuts=doc.cuts.filter(c=>c.cam!==o.id);if(!doc.cuts.length)doc.cuts=[{t:0,cam:cams()[0].id}];doc.cuts[0].t=0}for(const c of cams()){if(c.look===o.id)c.look=0;if(c.follow===o.id)c.follow=0}sel=0;sync();commit()},
   focus:()=>{const o=get(sel);if(!o)return frameAll();const p=nodes.get(sel).root.position,h=isCam(o)?0:KINDS[o.kind].d[1]*nodes.get(sel).root.scale.y/2,d=vcam.position.clone().sub(orbit.target).normalize();if(mode==='cam')setView('free');orbit.target.set(p.x,p.y+h,p.z);vcam.position.copy(orbit.target).addScaledVector(d,Math.max(5,h*5));orbit.update()},
   play:()=>setPlay(!playing),start:()=>{seek(0);refresh()},
-  key:()=>{const o=get(sel);if(!o)return toast('Select something first');if(isCam(o)&&!o.keys.length){bakeMove(o);if(o.keys.length>1)toast('Turned the preset move into keys you can edit')}
+  key:()=>{const o=get(sel);if(!o)return toast('Select something first');const on=mob()&&keyHere();if(on){selKey={id:sel,t:on.t,k:'key'};return ACT.delKey()}if(isCam(o)&&!o.keys.length){bakeMove(o);if(o.keys.length>1)toast('Turned the preset move into keys you can edit')}
     const q=interp(o,t);if(!o.keys.length)o.keys=[{t:rnd(t),...q}];if(!isCam(o))o.keys.forEach(k=>delete k.f);setPose(o,{p:q.p});commit();if(o.keys.length===1)toast('Key set. Move the playhead, then move the object: it animates between the two.')},
   delKey:()=>{const o=selKey&&get(selKey.id);if(!o)return;if(selKey.k==='key'){if(o.keys.length===1)Object.assign(o,{p:o.keys[0].p,r:o.keys[0].r,s:o.keys[0].s},isCam(o)&&{f:o.keys[0].f});o.keys=o.keys.filter(k=>Math.abs(k.t-selKey.t)>1e-3)}else o.acts=o.acts.filter((a,i)=>!i||Math.abs(a.t-selKey.t)>1e-3);selKey=null;commit()},
   clearKeys:()=>{const o=get(sel);Object.assign(o,evalObj(o,t));if(!isCam(o))delete o.f;o.keys=[];o.face=false;selKey=null;commit()},
-  path:()=>{const o=get(sel);if(!o)return toast('Select a person or object first');setPlay(false);if(doc.dur-t<.3)seek(0);pathing={id:o.id,pts:[],from:evalObj(o,t)};if(isCam(o)&&mode==='cam')setView('top');document.body.classList.remove('sheet');$('pathbar').hidden=false;pathDraw();refresh()},
+  path:()=>{const o=get(sel);if(!o)return toast('Select a person or object first');setPlay(false);if(doc.dur-t<.3)seek(0);pathing={id:o.id,pts:[],from:evalObj(o,t)};if(isCam(o)&&mode==='cam')setView('top');document.body.classList.remove('sheet');$('toast').classList.remove('show');$('pathbar').hidden=false;pathDraw();refresh()},
   pathDone:()=>endPath(true),pathCancel:()=>endPath(false),
   cut:()=>{const i=shotAt(t),c=doc.cuts[i],old=liveCam(),src=mode==='cam'?evalCam(old,t,true):{p:vcam.position,q:vcam.quaternion,f:28},e=new THREE.Euler().setFromQuaternion(src.q,'YXZ');
     if(t-c.t<.25||shotEnd(i)-t<.25)return toast('Move the playhead to where the new shot should start, then cut');
@@ -761,7 +809,7 @@ const ACT={
   keep:()=>keepScene(false),keepNew:()=>keepScene(true),
   forget:b=>{if(b.dataset.sure){putLib(lib().filter(x=>x.id!==b.dataset.v));gallery()}else{b.dataset.sure='1';b.textContent='Delete for good?'}},
   open:()=>$('file').click(),save:()=>saveFile(slug()+'.json',new Blob([JSON.stringify(doc)],{type:'application/json'})),
-  help:()=>dialog(`<h2>How to use it</h2><dl class="keys"><dt>Orbit</dt><dd>Drag empty space (or middle mouse)</dd><dt>Slide the view</dt><dd>Right-drag, or two fingers</dd><dt>Zoom</dt><dd>Scroll or pinch</dd><dt>Move things</dt><dd>Drag a person or prop. For walls and buildings, click first, then drag.</dd><dt>Frame a shot</dt><dd>Press Camera, then orbit, slide and zoom. The shot camera moves with you.</dd><dt>Make someone walk</dt><dd>Select them, press Draw path, click spots on the ground.</dd><dt>Animate anything</dt><dd>Set key, move the playhead, move the object.</dd></dl><h2>Shortcuts</h2><dl class="keys"><dt>G R S</dt><dd>Move, rotate, scale</dd><dt>Shift+A</dt><dd>Add</dd><dt>Shift+D, X</dt><dd>Duplicate, delete</dd><dt>I</dt><dd>Set key</dd><dt>P, C</dt><dd>Draw path, new shot</dd><dt>0, 7, 1, 3</dt><dd>Camera, top, front, side view</dd><dt>F</dt><dd>Zoom to selected</dd><dt>Space, ← →</dt><dd>Play, step one frame</dd><dt>Ctrl+Z</dt><dd>Undo</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`),
+  help:()=>mob()?dialog(`<h2>How to use it</h2><dl class="keys"><dt>Look around</dt><dd>Drag empty space. Pinch to zoom, two fingers to slide.</dd><dt>Move things</dt><dd>Tap to select, then drag. Use Raise for height.</dd><dt>Go through time</dt><dd>Swipe the timeline. Pinch it to zoom.</dd><dt>Change timing</dt><dd>Tap a diamond or action, then drag it. Earlier and Later move it one frame.</dd><dt>Shots</dt><dd>Drag the white handle to move a cut, the orange one to change the scene length.</dd><dt>Animate</dt><dd>Tap the diamond button to set a key, swipe to another time, move the object.</dd><dt>Make someone walk</dt><dd>Select them, tap Walk path, tap spots on the ground.</dd><dt>Frame a shot</dt><dd>Tap Camera at the top, then drag and pinch.</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`):dialog(`<h2>How to use it</h2><dl class="keys"><dt>Orbit</dt><dd>Drag empty space (or middle mouse)</dd><dt>Slide the view</dt><dd>Right-drag, or two fingers</dd><dt>Zoom</dt><dd>Scroll or pinch</dd><dt>Move things</dt><dd>Drag a person or prop. For walls and buildings, click first, then drag.</dd><dt>Frame a shot</dt><dd>Press Camera, then orbit, slide and zoom. The shot camera moves with you.</dd><dt>Make someone walk</dt><dd>Select them, press Draw path, click spots on the ground.</dd><dt>Animate anything</dt><dd>Set key, move the playhead, move the object.</dd></dl><h2>Shortcuts</h2><dl class="keys"><dt>G R S</dt><dd>Move, rotate, scale</dd><dt>Shift+A</dt><dd>Add</dd><dt>Shift+D, X</dt><dd>Duplicate, delete</dd><dt>I</dt><dd>Set key</dd><dt>P, C</dt><dd>Draw path, new shot</dd><dt>0, 7, 1, 3</dt><dd>Camera, top, front, side view</dd><dt>F</dt><dd>Zoom to selected</dd><dt>Space, ← →</dt><dd>Play, step one frame</dd><dt>Ctrl+Z</dt><dd>Undo</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`),
   closeDlg:()=>$('dlg').close(),
   copy:async()=>{const x=$('prompt');try{await navigator.clipboard.writeText(x.value);toast('Prompt copied')}catch{x.select();toast('Press Ctrl+C to copy the selected prompt')}},
   still:()=>{still()},mp4:()=>{exportMP4()},cancelExport:()=>{cancel=true},saveMp4:()=>result&&saveFile(slug()+'.mp4',result)
@@ -798,6 +846,7 @@ function dialog(h,big){$('dlg').className=big?'big':'';$('dlg').innerHTML=h;if(!
 function field(el,done){
   const f=el.dataset.f,o=get(sel),v=el.type==='checkbox'?el.checked:el.type==='number'||el.type==='range'||el.dataset.n?parseFloat(el.value):el.value;
   if(typeof v==='number'&&!Number.isFinite(v))return refresh();
+  if(f==='doc.dur'){if(done)setDur(v);return}
   if(f.startsWith('doc.')){const k=f.slice(4);doc[k]=v;if(k==='light'||k==='sun'||k==='floor')lightUp()}
   else if(f.startsWith('role.')){const[,id,k]=f.split('.');const r=get(+id);r[k]=k==='img'?clamp(Math.round(v),0,30):v}
   else if(f==='shotCam'){doc.cuts[shotAt(t)].cam=v;sel=v}
@@ -811,7 +860,8 @@ function field(el,done){
 }
 $('panel').addEventListener('input',e=>e.target.dataset.f&&e.target.tagName!=='SELECT'&&e.target.type!=='checkbox'&&e.target.type!=='number'&&field(e.target,false));
 $('panel').addEventListener('change',e=>e.target.dataset.f&&field(e.target,true));
-$('dur').addEventListener('change',e=>{const v=clamp(parseFloat(e.target.value)||8,2,30);const n=doc.cuts.length;doc.dur=v;while(doc.cuts.length>1&&doc.cuts.at(-1).t>v-.25)doc.cuts.pop();if(doc.cuts.length<n)toast('Shots past the new length were removed. Undo brings them back.');seek(Math.min(t,v));commit()});
+function setDur(x){const v=clamp(x||8,2,30),n=doc.cuts.length;doc.dur=v;while(doc.cuts.length>1&&doc.cuts.at(-1).t>v-.25)doc.cuts.pop();if(doc.cuts.length<n)toast('Shots past the new length were removed. Undo brings them back.');seek(Math.min(t,v));commit()}
+$('dur').addEventListener('change',e=>setDur(parseFloat(e.target.value)));
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=clean(JSON.parse(await f.text())),old=hist[hi];mode='free';load(d);hist.unshift(old);hi++;refresh();toast('Scene opened')}catch{toast('That file is not a Blockout studio scene')}});
 
 /* ---------- panel ---------- */
@@ -852,6 +902,7 @@ const PANELS={
     <div class="row" style="margin-top:10px"><button data-act="cut">${I('cut')}New shot here</button><button class="danger" data-act="uncut"${doc.cuts.length<2?' disabled':''}>Remove shot</button></div>`;
   },
   scene(){return`<h2>Scenes</h2><button class="go" data-act="scenes" style="width:100%">Open scenes</button><div class="row" style="margin-top:6px"><button data-act="keep">${lib().some(x=>x.id===doc.lib)?'Save changes':'Save to my scenes'}</button></div>
+    <h2>Length</h2><label for="f-dur">Scene length in seconds, 2 to 30</label><input type="number" id="f-dur" data-f="doc.dur" min="2" max="30" step=".5" value="${doc.dur}">
     <h2>Light</h2><select id="f-light" data-f="doc.light" aria-label="Light">${opt(Object.fromEntries(Object.entries(LIGHT).map(([k,v])=>[k,v.l])),doc.light)}</select><label for="f-sun">Light direction</label><input type="range" id="f-sun" data-f="doc.sun" min="-180" max="180" step="5" value="${doc.sun}">
     <label for="f-floor">Floor</label><select id="f-floor" data-f="doc.floor">${opt({checker:'Checkerboard, helps the camera move read',plain:'Plain grey',sand:'Sand',grass:'Grass'},doc.floor)}</select>
     <h2>Everything in the scene</h2>${outliner()}
@@ -891,46 +942,126 @@ function prompt(){
   L.push(`Setting and look: ${doc.style.trim()||'[describe the place, time of day and visual style]'}`);return L.join('\n');
 }
 
-/* ---------- timeline ---------- */
-const pct=v=>v/doc.dur*100+'%';
-function clock(){$('clock').textContent=`${t.toFixed(2)} s`;const k=$('tl').querySelector('.ruler .tk');if(k&&$('ph'))$('ph').style.left=k.offsetLeft+k.offsetWidth*t/doc.dur+'px'}
-function timeline(){
-  const T=$('tl'),y=T.scrollTop,st=doc.dur>16&&T.clientWidth<700?5:doc.dur>12||T.clientWidth<700?2:1;let h=`<div class="tr ruler"><b style="cursor:default"></b><div class="tk" data-scrub="1">${Array.from({length:Math.floor(doc.dur/st)+1},(_,i)=>`<i style="left:${pct(i*st)}">${i*st}</i>`).join('')}</div></div>`;
-  const cur=shotAt(t);
-  h+=`<div class="tr"><b data-act="tab" data-v="camera">${I('cut')}Shots</b><div class="tk">${doc.cuts.map((c,i)=>`<div class="shot${i===cur?' on':''}" data-shot="${i}" style="left:${pct(c.t)};width:${pct(shotEnd(i)-c.t)}">${esc(label(get(c.cam)))}${get(c.cam).keys.length?', keys':get(c.cam).move!=='static'?', '+MOVES[get(c.cam).move].toLowerCase():''}</div>`).join('')}${doc.cuts.slice(1).map((c,i)=>`<div class="grip" data-cut="${i+1}" style="left:${pct(c.t)}"></div>`).join('')}</div></div>`;
-  const rows=doc.objs.filter(o=>isP(o)||o.keys.length||(o.id===sel&&!isCam(o)));rows.sort((a,b)=>(b.id===sel)-(a.id===sel));
-  for(const o of rows){const ks=o.keys.filter(k=>k.t<=doc.dur+.01),is=(k,x)=>selKey&&selKey.id===o.id&&selKey.k===k&&Math.abs(selKey.t-x)<1e-3;
-    h+=`<div class="tr${o.id===sel?' on':''}"><b data-act="pick" data-v="${o.id}">${isCam(o)?I('cam'):`<span class="dot" style="background:${COLORS[o.color]}"></span>`}${esc(label(o))}</b><div class="tk" data-scrub="1">${ks.length>1?`<div class="span" style="left:${pct(ks[0].t)};width:${pct(ks.at(-1).t-ks[0].t)}"></div>`:''}${(o.acts||[]).map((a,i)=>i===0&&a.a==='auto'?'':`<div class="actk${is('act',a.t)?' on':''}" data-id="${o.id}" data-k="act" data-t="${a.t}" style="left:${pct(a.t)}">${ACTS[a.a]}</div>`).join('')}${ks.map(k=>`<div class="key${is('key',k.t)?' on':''}" data-id="${o.id}" data-k="key" data-t="${k.t}" style="left:${pct(k.t)}" title="Drag to change the timing"></div>`).join('')}</div></div>`}
-  T.innerHTML=h+'<div id="ph"></div>';$('ph').style.height=T.scrollHeight+'px';T.scrollTop=y;clock();$('bdel').hidden=!selKey;$('bdel').textContent=selKey?.k==='act'?'Delete action':'Delete key';
+/* ---------- timeline ----------
+   Wide screens fit the whole scene and move the playhead. Phones keep the playhead in the middle and scroll the scene
+   under it, at --pps pixels per second. Nothing here redraws while a finger is down: replacing the touched element would end the touch. */
+const MQ=matchMedia('(max-width:860px),(max-height:520px)'),mob=()=>MQ.matches,TL=$('tl');
+MQ.addEventListener('change',()=>{document.body.classList.remove('sheet');refresh()});
+let pps=70,half=180,tween=0,lastX=0,settleT,held=false,late=false,tdrag=null,dragEnd=0,pinch=null,goSec='';
+const pos=v=>mob()?`calc(${rnd(v)}px*var(--pps))`:v/doc.dur*100+'%';
+const fitPps=()=>Math.max(8,(half*2-70)/doc.dur),perSec=()=>mob()?pps:((TL.querySelector('.ruler .tk')?.offsetWidth||600)/doc.dur);
+const zoomed=()=>{TL.style.setProperty('--pps',pps);pin()};
+new ResizeObserver(()=>{if(!TL.clientWidth)return;half=TL.clientWidth/2;TL.style.setProperty('--half',half+'px');zoomed();if(!mob())clock()}).observe(TL);
+const clockText=()=>{$('clock').textContent=mob()?`${t.toFixed(1)} / ${+doc.dur.toFixed(1)} s`:`${t.toFixed(2)} s`};
+function pin(){if(!mob())return;cancelAnimationFrame(tween);tween=0;TL.scrollLeft=t*pps;lastX=TL.scrollLeft}
+function glide(){ // slide the timeline so the playhead lands on t
+  clockText();wake();if(!mob())return clock();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return pin();
+  cancelAnimationFrame(tween);const a=TL.scrollLeft,t0=performance.now(),f=n=>{const u=clamp((n-t0)/200,0,1);TL.scrollLeft=lerp(a,t*pps,smooth(u));lastX=TL.scrollLeft;tween=u<1?requestAnimationFrame(f):0};tween=requestAnimationFrame(f);
 }
-let tdrag=null;
-$('tl').addEventListener('pointerdown',e=>{
-  const el=e.target.closest('.key,.actk,.grip,.shot,.tk');if(!el)return;const tk=el.closest('.tk'),r=tk.getBoundingClientRect(),at=x=>clamp((x-r.left)/r.width*doc.dur,0,doc.dur);e.preventDefault();document.activeElement?.blur?.();if(playing)setPlay(false);
-  if(el.dataset.id){const o=get(+el.dataset.id),k=el.dataset.k,tt=+el.dataset.t;sel=o.id;tab=isCam(o)?'camera':'object';selKey={id:o.id,t:tt,k};seek(tt);const L=k==='key'?o.keys:o.acts,item=L.find(x=>Math.abs(x.t-tt)<1e-3);if(!(k==='act'&&L[0]===item))tdrag={at,run:v=>{const i=L.indexOf(item),n=rnd(clamp(Math.round(v*doc.fps)/doc.fps,i?L[i-1].t+.05:0,L[i+1]?L[i+1].t-.05:doc.dur));item.t=n;selKey.t=n;seek(n)}};touch();refresh()}
-  else if(el.dataset.cut){const i=+el.dataset.cut;tdrag={at,run:v=>{doc.cuts[i].t=rnd(clamp(Math.round(v*doc.fps)/doc.fps,doc.cuts[i-1].t+.25,shotEnd(i)-.25));seek(doc.cuts[i].t)}}}
-  else if(el.dataset.shot){const c=doc.cuts[+el.dataset.shot];sel=c.cam;selKey=null;tab='camera';seek(at(e.clientX));touch();refresh()}
-  else{selKey=null;seek(at(e.clientX));tdrag={at,scrub:true,run:v=>seek(v)};timeline()}
+function clock(){
+  clockText();if(mob()){if(!tdrag&&!tween)pin();return}
+  const k=TL.querySelector('.ruler .tk');if(k&&$('ph'))$('ph').style.left=k.offsetLeft+k.offsetWidth*t/doc.dur+'px';
+}
+TL.addEventListener('scroll',()=>{
+  const x=TL.scrollLeft;if(!mob()||tdrag||tween||playing||pinch||!TL.clientWidth||Math.abs(x-lastX)<1)return;
+  lastX=x;t=clamp(Math.round(x/pps*doc.fps)/doc.fps,0,doc.dur);clockText();wake();clearTimeout(settleT);settleT=setTimeout(settle,130);
+},{passive:true});
+function settle(){const c=shotAt(t);TL.querySelectorAll('.shot').forEach((el,i)=>el.classList.toggle('on',i===c));dock()}
+function timeline(){
+  if(held){late=true;return}
+  const m=mob(),y=TL.scrollTop,x=TL.scrollLeft,st=[.5,1,2,5,10].find(v=>v*perSec()>=(m?46:38))||10,cur=shotAt(t),W=m?` style="width:${pos(doc.dur)}"`:'';
+  let h=`<div class="tr ruler"><b></b><div class="tk" data-scrub="1"${W}>${Array.from({length:Math.floor(doc.dur/st+1e-6)+1},(_,i)=>`<i style="left:${pos(i*st)}">${i*st}</i>`).join('')}</div></div>`;
+  h+=`<div class="tr"><b data-act="tab" data-v="camera" title="Shots">${I('cut')}<span class="ln">Shots</span></b><div class="tk"${W}>${doc.cuts.map((c,i)=>`<div class="shot${i===cur?' on':''}" data-shot="${i}" style="left:${pos(c.t)};width:${pos(shotEnd(i)-c.t)}">${esc(label(get(c.cam)))}${get(c.cam).keys.length?', keys':get(c.cam).move!=='static'?', '+MOVES[get(c.cam).move].toLowerCase():''}</div>`).join('')}${doc.cuts.slice(1).map((c,i)=>`<div class="grip" data-cut="${i+1}" style="left:${pos(c.t)}"></div>`).join('')}${m?`<div class="grip end" data-end="1" style="left:${pos(doc.dur)}"></div>`:''}</div></div>`;
+  const rows=doc.objs.filter(o=>isP(o)||o.keys.length||(o.id===sel&&!isCam(o)));if(!m)rows.sort((a,b)=>(b.id===sel)-(a.id===sel));
+  for(const o of rows){
+    const ks=o.keys.filter(k=>k.t<=doc.dur+.01),as=(o.acts||[]).filter((a,i)=>(i||a.a!=='auto')&&a.t<=doc.dur),is=(k,x)=>selKey&&selKey.id===o.id&&selKey.k===k&&Math.abs(selKey.t-x)<1e-3;
+    h+=`<div class="tr${o.id===sel?' on':''}${ks.length&&as.length?' two':''}" data-row="${o.id}"><b data-act="pick" data-v="${o.id}" title="${esc(label(o))}">${isCam(o)?I('cam'):`<span class="dot" style="background:${COLORS[o.color]}"></span>`}<span class="ln">${esc(label(o))}</span></b><div class="tk" data-scrub="1"${W}>${ks.length>1?`<div class="span" style="left:${pos(ks[0].t)};width:${pos(ks.at(-1).t-ks[0].t)}"></div>`:''}${as.map(a=>`<div class="actk${is('act',a.t)?' on':''}" data-id="${o.id}" data-k="act" data-t="${a.t}" style="left:${pos(a.t)}">${ACTS[a.a]}</div>`).join('')}${ks.map(k=>`<div class="key${is('key',k.t)?' on':''}" data-id="${o.id}" data-k="key" data-t="${k.t}" style="left:${pos(k.t)}"></div>`).join('')}</div></div>`}
+  TL.innerHTML=h+'<div id="ph"></div>';$('ph').style.height=TL.scrollHeight+'px';TL.scrollTop=y;TL.scrollLeft=x;if(m&&!pinch)TL.style.setProperty('--pps',pps);clock();
+  if(m&&sel!==rowFor){const r=TL.querySelector(`[data-row="${sel}"]`);if(r){const a=r.offsetTop-70,b=r.offsetTop+r.offsetHeight-TL.clientHeight+8;if(TL.scrollTop>a)TL.scrollTop=Math.max(0,a);else if(TL.scrollTop<b)TL.scrollTop=b}}rowFor=sel;
+  $('bdel').hidden=!selKey;$('bdel').textContent=selKey?.k==='act'?'Delete action':'Delete key';
+}
+let rowFor=0;
+/* the selected key or action, and how far it may travel */
+function keyItem(){const o=selKey&&get(selKey.id),L=o&&(selKey.k==='key'?o.keys:o.acts),i=L?L.findIndex(x=>Math.abs(x.t-selKey.t)<1e-3):-1;return i<0||(selKey.k==='act'&&!i)?null:{o,L,i,item:L[i],min:i?L[i-1].t+.05:0,max:L[i+1]?L[i+1].t-.05:doc.dur}}
+const keyHere=()=>get(sel)?.keys.find(k=>Math.abs(k.t-t)<.6/doc.fps);
+/* land on whole frames, and cling to cuts, other keys and the scene ends when close */
+function cling(v,skip){let best=null,d=(mob()?9:6)/perSec();for(const x of[0,doc.dur,...doc.cuts.map(c=>c.t),...doc.objs.flatMap(o=>[...o.keys,...(o.acts||[])]).filter(k=>k!==skip).map(k=>k.t)])if(Math.abs(x-skip?.t)>1e-6||!skip){const g=Math.abs(x-v);if(g<d){d=g;best=x}}return best??Math.round(v*doc.fps)/doc.fps}
+const timeAt=x=>{if(mob()){const b=TL.getBoundingClientRect();return(x-b.left+TL.scrollLeft-half)/pps}const b=TL.querySelector('.ruler .tk').getBoundingClientRect();return(x-b.left)/b.width*doc.dur};
+function begin(e,el,q){tdrag={x:e.clientX,x0:e.clientX,off:timeAt(e.clientX)-q.at,moved:false,el,was:null,...q};try{el.setPointerCapture(e.pointerId)}catch{}requestAnimationFrame(edgeScroll)}
+TL.addEventListener('pointerdown',e=>{
+  held=true;cancelAnimationFrame(tween);tween=0;if(playing)setPlay(false);
+  const m=mob(),el=e.target.closest('.key,.actk,.grip,.shot,.tk');if(!el||e.button||!e.isPrimary)return;const D=el.dataset;
+  if(m&&!(D.cut||D.end||(D.id&&el.classList.contains('on')))){ // everything else on a phone is a swipe or a tap
+    if(e.pointerType==='mouse'){const s=TL.scrollLeft;begin(e,TL,{at:0,pan:x=>TL.scrollLeft=s+x})}return}
+  if(!m)e.preventDefault();document.activeElement?.blur?.();
+  if(D.id){
+    const o=get(+D.id),tt=+D.t;sel=o.id;tab=isCam(o)?'camera':'object';selKey={id:o.id,t:tt,k:D.k,tap:true};TL.querySelectorAll('.key.on,.actk.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');t=tt;if(!m)clock();touch();refresh();
+    const q=keyItem();if(!q)return;const sp=el.parentElement.querySelector('.span'),vis=()=>o.keys.filter(k=>k.t<=doc.dur+.01);
+    begin(e,el,{at:tt,...q,set:v=>{q.item.t=v;selKey.t=v;D.t=v;el.style.left=pos(v);if(sp&&D.k==='key'){const k=vis();if(k.length){sp.style.left=pos(k[0].t);sp.style.width=pos(k.at(-1).t-k[0].t)}}}});
+  }else if(D.cut){const i=+D.cut,c=doc.cuts[i],S=TL.querySelectorAll('.shot');begin(e,el,{at:c.t,item:c,min:rnd(doc.cuts[i-1].t+.25),max:rnd(shotEnd(i)-.25),set:v=>{c.t=v;el.style.left=S[i].style.left=pos(v);S[i-1].style.width=pos(v-doc.cuts[i-1].t);S[i].style.width=pos(shotEnd(i)-v)}})}
+  else if(D.end){const S=TL.querySelectorAll('.shot'),n=doc.cuts.length-1;begin(e,el,{at:doc.dur,item:null,end:true,min:Math.max(2,rnd(doc.cuts[n].t+.5)),max:30,set:v=>{doc.dur=v;el.style.left=pos(v);S[n].style.width=pos(v-doc.cuts[n].t);TL.querySelectorAll('.tk').forEach(k=>k.style.width=pos(v))}})}
+  else if(D.shot){sel=doc.cuts[+D.shot].cam;selKey=null;tab='camera';seek(timeAt(e.clientX));touch();refresh()}
+  else{selKey=null;seek(timeAt(e.clientX));begin(e,el,{at:t,off:0,scrub:true});refresh()}
 });
-addEventListener('pointermove',e=>{if(!tdrag)return;tdrag.moved=true;tdrag.run(tdrag.at(e.clientX));if(!tdrag.scrub){touch();timeline()}});
-addEventListener('pointerup',()=>{if(!tdrag)return;const d=tdrag;tdrag=null;if(d.moved&&!d.scrub)commit();else refresh()});
+function follow(){
+  const d=tdrag;if(!d||!d.moved)return;if(d.pan)return d.pan(d.x0-d.x);if(d.scrub)return seek(timeAt(d.x));
+  const raw=timeAt(d.x)-d.off,v=rnd(clamp(d.end?Math.round(raw*4)/4:cling(raw,d.item),d.min,d.max)),b=$('tbub'),w=TL.getBoundingClientRect();
+  if(v!==d.was){d.was=v;d.set(v);t=Math.min(v,doc.dur);if(!mob())clock();else clockText();touch();b.textContent=`${v.toFixed(2)} s`}
+  b.hidden=false;b.style.left=clamp(d.x-w.left,40,w.width-40)+'px';
+}
+function edgeScroll(){ // hold a key near the side of a phone screen and the timeline keeps moving
+  if(!tdrag)return;requestAnimationFrame(edgeScroll);if(!mob()||!tdrag.moved||tdrag.pan)return;const b=TL.getBoundingClientRect(),l=b.left+84-tdrag.x,r=tdrag.x-(b.right-44),v=l>0?-l:r>0?r:0;if(v){TL.scrollLeft+=clamp(v*.2,-9,9);follow()}
+}
+addEventListener('pointermove',e=>{if(!tdrag||!e.isPrimary)return;tdrag.x=e.clientX;if(!tdrag.moved&&Math.abs(tdrag.x-tdrag.x0)<(tdrag.scrub?1:4))return;tdrag.moved=true;follow()});
+function finish(){const d=tdrag;if(!d)return;tdrag=null;$('tbub').hidden=true;if(d.moved)dragEnd=performance.now();if(d.pan)return;if(d.moved&&!d.scrub){if(d.end)t=Math.min(t,doc.dur);commit()}else refresh();if(mob())glide()}
+const release=()=>{held=false;if(late){late=false;timeline()}};
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!e.isPrimary)return;finish();if(e.pointerType!=='touch')release()});
+for(const n of['touchend','touchcancel'])addEventListener(n,e=>{if(!e.touches.length&&held)release()},{passive:true});
+/* taps on a phone: the browser only sends a click when the finger did not swipe */
+TL.addEventListener('click',e=>{
+  if(!mob()||performance.now()-dragEnd<300)return;const k=e.target.closest('.key,.actk'),s=e.target.closest('.shot'),row=e.target.closest('.tr[data-row]');
+  if(k){const o=get(+k.dataset.id),was=selKey?.id===o.id&&k.classList.contains('on');sel=o.id;tab=isCam(o)?'camera':'object';selKey={id:o.id,t:+k.dataset.t,k:k.dataset.k,tap:true};t=selKey.t;glide();touch();refresh();if(!was&&k.dataset.t>0)tip('key','Selected. Now drag it to change its timing.')}
+  else if(s){const c=doc.cuts[+s.dataset.shot];sel=c.cam;selKey=null;tab='camera';if(shotAt(t)!==+s.dataset.shot){t=c.t;glide()}touch();refresh()}
+  else if(row&&!e.target.closest('b'))select(+row.dataset.row);
+});
+/* pinch to zoom, around the playhead */
+const gap=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+TL.addEventListener('touchstart',e=>{if(e.touches.length===2&&mob()){finish();pinch={d:gap(e)||1,pps}}},{passive:true});
+TL.addEventListener('touchmove',e=>{if(!pinch||e.touches.length<2)return;if(e.cancelable)e.preventDefault();pps=clamp(pinch.pps*gap(e)/pinch.d,fitPps(),320);zoomed()},{passive:false});
+for(const n of['touchend','touchcancel'])TL.addEventListener(n,e=>{if(pinch&&e.touches.length<2){pinch=null;late=true;pin()}},{passive:true});
+/* one-time tips */
+function tip(k,m){try{if(localStorage.getItem('blockout-tip-'+k))return;localStorage.setItem('blockout-tip-'+k,'1')}catch{}toast(m)}
+
+/* the phone dock: tools for whatever is selected */
+function dock(){
+  const here=keyHere();$('bkey').classList.toggle('on',mob()&&!!here);$('bkey').setAttribute('aria-label',mob()&&here?'Remove key':'Set key');if(!mob())return;
+  const o=get(sel),live=isCam(o)&&o===liveCam(),B=(a,v,i,l,on)=>`<button data-act="${a}" data-v="${v}"${on?' class="on"':''}>${I(i)}${l}</button>`,T=[B('tool','move','move','Move',tool==='move'),B('tool','rot','rot','Turn',tool==='rot'),...(isCam(o)?[]:[B('tool','lift','lift','Raise',tool==='lift')])],Z=B('tool','scale','scale','Size',tool==='scale');let h;
+  if(selKey?.tap&&keyItem())h=[B('nudge',-1,'back','Earlier'),B('nudge',1,'next','Later'),B('delKey','','del',selKey.k==='act'?'Delete action':'Delete key')];
+  else if(!o)h=[B('sec','camera:','cam','Camera'),B('cut','','cut','New shot'),B('sec','scene:','sun','Scene'),B('scenes','','grid','Scenes'),B('snap','','snap','Snap',snap),B('focus','','focus','Show all')];
+  else if(isCam(o))h=[mode==='cam'&&live?B('view','free','back','Step out'):B('view','cam','cam','Look'),B('sec','camera:Move','path','Move'),B('sec','camera:Lens','lens','Lens'),B('sec','camera:Tracking','track','Track'),B('cut','','cut','New shot'),B('sec','camera:Shots','edit','Shots'),B('dup','','dup','Copy'),B('del','','del','Delete')];
+  else h=[isP(o)?B('sec','object:Action','person','Action'):'',B('path','','path',isP(o)?'Walk path':'Path'),B('sec','object:','edit','Edit'),...T,isP(o)||KINDS[o.kind].fix?'':Z,B('dup','','dup','Copy'),B('focus','','focus','Focus'),B('del','','del','Delete')];
+  const more=$('dock').querySelector('.more'),key=(selKey?.tap?'k':'')+sel,x=more&&$('dock').dataset.k===key?more.scrollLeft:0;
+  $('dock').innerHTML=`<div class="fix">${o||selKey?.tap?`<button class="back" data-act="deselect">${I('back')}Done</button>`:`<button data-act="addMenu">${I('plus')}Add</button>`}</div><div class="more">${h.join('')}</div>`;$('dock').dataset.k=key;$('dock').querySelector('.more').scrollLeft=x;
+}
 
 /* ---------- keep the interface in step ---------- */
 let refT;function refresh(){clearTimeout(refT);refT=setTimeout(paint,0)}
 let lastTab='';
 function paint(){
   const act=document.activeElement,id=act?.id,p=$('panel'),y=p.scrollTop,key=tab+sel;
-  $('tabs').innerHTML=Object.entries({object:'Object',camera:'Camera',scene:'Scene',export:'Export'}).map(([k,l])=>`<button role="tab" data-act="tab" data-v="${k}" class="${k===tab?'on':''}" aria-selected="${k===tab}">${l}</button>`).join('')+'<button class="only-s" data-act="closeSheet" aria-label="Close settings">✕</button>';
+  $('tabs').innerHTML=Object.entries({object:'Object',camera:'Camera',scene:'Scene',export:'Export'}).map(([k,l])=>`<button role="tab" data-act="tab" data-v="${k}" class="${k===tab?'on':''}" aria-selected="${k===tab}">${l}</button>`).join('')+'<button class="only-s go" data-act="closeSheet">Done</button>';
   p.innerHTML=PANELS[tab]();p.scrollTop=key===lastTab?y:0;lastTab=key;
+  if(goSec){const h=[...p.querySelectorAll('h2')].find(h=>h.textContent.startsWith(goSec));if(h)p.scrollTop+=h.getBoundingClientRect().top-p.getBoundingClientRect().top-12;goSec=''}
   if(id&&p.contains($(id))&&document.activeElement!==$(id))$(id).focus({preventScroll:true});
   $('rail').innerHTML=[['addMenu','','plus','Add something (Shift+A)','go'],0,['tool','move','move','Move (G)'],['tool','rot','rot','Rotate (R)'],['tool','scale','scale','Scale (S)'],['tool','sel','sel','Select only (Q)'],0,['snap','','snap','Snap to a 25 cm grid and 15° steps',snap?'on':''],['focus','','focus','Zoom to selected (F)'],['dup','','dup','Duplicate (Shift+D)'],['del','','del','Delete (X)']].map(b=>b?`<button data-act="${b[0]}" data-v="${b[1]}" class="${b[4]??(b[1]===tool?'on':'')}" title="${b[3]}" aria-label="${b[3]}">${I(b[2])}</button>`:'<hr>').join('');
   $('views').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===mode));
   $('undo').disabled=hi<=0;$('redo').disabled=hi>=hist.length-1;
   if(document.activeElement!==$('dur'))$('dur').value=doc.dur;
-  const o=get(sel);$('hint').hidden=innerWidth<860;
+  const o=get(sel);$('hint').hidden=mob();dock();
   $('hint').textContent=mode==='cam'?'Drag to orbit the shot camera, right-drag to slide it, scroll to get closer.':!o?'Drag empty space to orbit. Click something to select it.':isCam(o)?'Press Camera to frame this shot by hand, or pick a move on the right.':isP(o)?`Drag ${label(o)} to place them, or press Draw path to make them walk.`:`Drag ${label(o)} to move it. G, R and S switch between move, rotate and scale.`;
   timeline();wake();
 }
-$('undo').innerHTML=I('undo');$('redo').innerHTML=I('redo');$('bstart').innerHTML=I('start');$('play').innerHTML=I('play');$('bkey').innerHTML=I('key')+'Set key';$('bpath').innerHTML=I('path')+'Draw path';$('bcut').innerHTML=I('cut')+'New shot';
+$('bscenes').innerHTML=I('grid');$('bprev').innerHTML=I('back');$('bnext').innerHTML=I('next');$('bzoom').innerHTML=I('zoom');$('undo').innerHTML=I('undo');$('redo').innerHTML=I('redo');$('bstart').innerHTML=I('start');$('play').innerHTML=I('play');$('bkey').innerHTML=I('key')+'<span class="wide">Set key</span>';$('bpath').innerHTML=I('path')+'Draw path';$('bcut').innerHTML=I('cut')+'New shot';
 $('add').innerHTML=['Cast','Shapes','Set','Land'].map(g=>`<h2>${{Cast:'People and movers',Shapes:'Basic shapes',Set:'Set pieces',Land:'Landscape'}[g]}</h2><div class="tiles">${Object.entries(KINDS).filter(([,k])=>k.g===g).map(([k,v])=>`<button data-act="add" data-v="${k}">${I(k)}${v.l}</button>`).join('')}</div>`).join('');
 
 addEventListener('keydown',e=>{
@@ -997,7 +1128,7 @@ async function exportMP4(){
 /* ---------- start ---------- */
 function start(hot){
   let d=null;try{d=clean(JSON.parse(hot?.s||localStorage.getItem(LS)||'null'))}catch{}
-  load(d||TEMPLATES.street[1]());$('boot').remove();resize();requestAnimationFrame(tick);
+  load(d||TEMPLATES.street[1]());$('boot').remove();resize();requestAnimationFrame(tick);if(mob())tip('hello','Tap a person to select them, then drag to move. Swipe the timeline to go through time.');
 }
 const hot=globalThis.claude?.hot;hot?.snapshot?.(()=>({s:JSON.stringify(doc)}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
