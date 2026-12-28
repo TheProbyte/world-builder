@@ -552,7 +552,7 @@ const ASPECT={'16:9':16/9,'9:16':9/16,'1:1':1,'21:9':21/9,'4:3':4/3,'3:4':3/4};
 const blank=()=>({v:1,next:1,name:'My scene',dur:8,fps:24,aspect:'16:9',res:720,light:'day',sun:40,floor:'checker',style:'',styleImg:0,tag:'at',objs:[],cuts:[]});
 function mk(d,kind,o={}){
   const base={id:d.next++,kind,name:'',color:KINDS[kind]?.c||'grey',p:[0,0,0],r:[0,0,0],s:[1,1,1],keys:[],ease:'smooth',as:'',img:0};
-  if(kind==='person')Object.assign(base,{color:CAST.find(c=>!d.objs.some(x=>isP(x)&&x.color===c))||'white',acts:[{t:0,a:'auto'}],body:'mannequin',walk:'',build:'average'});
+  if(kind==='person')Object.assign(base,{color:CAST.find(c=>!d.objs.some(x=>isP(x)&&x.color===c))||'white',acts:[{t:0,a:'auto'}],body:'mannequin',walk:'normal',build:'average'});
   if(kind==='cam')Object.assign(base,{f:35,move:'static',amt:.5,look:0,follow:0,shake:0,name:'Cam '+(d.objs.filter(isCam).length+1)});
   const n={...base,...o};d.objs.push(n);return n;
 }
@@ -902,7 +902,7 @@ function clean(x){
     if(c)Object.assign(n,{f:num(o.f,35,8,300),move:Object.hasOwn(MOVES,o.move)?o.move:'static',amt:num(o.amt,.5,0,1),look:num(o.look,0),follow:num(o.follow,0),shake:num(o.shake,0,0,1)});
     if(c&&!n.name)n.name='Cam';
     n.keys=(Array.isArray(o.keys)?o.keys:[]).slice(0,500).map(k=>({t:num(k?.t,0,0,30),p:vec(k?.p,0),r:vec(k?.r,0),s:vec(k?.s,1),...(c&&{f:num(k?.f,35,8,300)})})).sort((a,b)=>a.t-b.t).filter((k,i,a)=>!i||k.t-a[i-1].t>1e-3);
-    if(o.kind==='person'){n.body=o.body==='simple'?'simple':'mannequin';if(Object.hasOwn(WALKS,o.walk))n.walk=o.walk;if(Object.hasOwn(BUILDS,o.build))n.build=o.build;n.acts=(Array.isArray(o.acts)?o.acts:[]).slice(0,100).filter(a=>Object.hasOwn(ACTS,a?.a)).map(a=>({t:num(a.t,0,0,30),a:a.a})).sort((a,b)=>a.t-b.t);if(!n.acts.length)n.acts=[{t:0,a:'auto'}];n.acts[0].t=0}
+    if(o.kind==='person'){n.body=o.body==='simple'?'simple':'mannequin';n.walk=Object.hasOwn(WALKS,o.walk)?o.walk:'';if(Object.hasOwn(BUILDS,o.build))n.build=o.build;n.acts=(Array.isArray(o.acts)?o.acts:[]).slice(0,100).filter(a=>Object.hasOwn(ACTS,a?.a)).map(a=>({t:num(a.t,0,0,30),a:a.a})).sort((a,b)=>a.t-b.t);if(!n.acts.length)n.acts=[{t:0,a:'auto'}];n.acts[0].t=0}
     d.objs.push(n)}
   d.next=Math.max(0,...seen)+1;
   d.cuts=(Array.isArray(x.cuts)?x.cuts:[]).filter(c=>d.objs.some(o=>isCam(o)&&o.id===c?.cam)).map(c=>({t:num(c.t,0,0,30),cam:c.cam})).sort((a,b)=>a.t-b.t).filter((c,i,a)=>!i||c.t-a[i-1].t>.01);
