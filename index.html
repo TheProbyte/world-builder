@@ -247,6 +247,7 @@ kbd{font:inherit;font-size:13px;color:var(--soft)}button:hover kbd,button:focus 
 @media(pointer:coarse){.list .ol button:not(.nm){width:44px}.ol .faint{opacity:.6}}
 </style>
 <style id="css-mobile">
+.sync{margin:12px 0 0;color:var(--soft)}
 /* pieces shared by every width: quick shot cards, full-screen preview, recording */
 .qcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
 .qcards button{flex-direction:column;align-items:stretch;gap:0;padding:0;height:auto;min-height:0;border-radius:10px;overflow:hidden;white-space:normal;text-align:center}
@@ -1028,16 +1029,22 @@ cv.addEventListener('pointerdown',e=>{
   $('add').hidden=true;if(playing&&mode==='cam')setPlay(false);
   press={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,btn:e.button};
   if(gizmo.dragging){orbit.enabled=false;press=null;return}
-  orbit.enabled=!heldStill();if(e.button!==0||pathing){syncTarget();return}
+  const mouse=e.pointerType!=='touch',turn=mouse&&(e.button===2||!e.button&&e.altKey);orbit.mouseButtons.LEFT=e.altKey?THREE.MOUSE.ROTATE:null;
+  orbit.enabled=!heldStill();if(lookMode&&turn){syncTarget();if(orbit.enabled)aimStart(e);return}
+  if(e.button!==0||turn||pathing){press.turn=turn;syncTarget();return}
   const h=pick(e);press.hit=h?.o||null;press.add=e.shiftKey||addMode;
-  if(e.pointerType!=='touch'&&(e.shiftKey||boxing)){orbit.enabled=false;press.box=true;return}
-  if(lookMode){syncTarget();aimStart(e);return}
+  if(mouse&&(e.shiftKey||boxing)){orbit.enabled=false;press.box=true;return}
+  if(lookMode&&!mouse){syncTarget();aimStart(e);return}
   if(h&&tool==='move'&&!isCam(h.o)&&(h.o.id===sel||e.pointerType!=='touch'&&(isCast(h.o)||Math.max(...KINDS[h.o.kind].d.map((d,i)=>d*h.o.s[i]))<1.7))){ // by touch, tap to select first. Big set pieces must be selected first, so orbiting never shoves a wall
     const q=evalObj(h.o,t);drag={o:h.o,at:h.at.clone(),p:q.p,X:xfStart(inSel(h.o.id)?movable():[h.o]),plane:new THREE.Plane(V(0,1,0),-h.at.y)};orbit.enabled=false;cv.setPointerCapture(e.pointerId);
-  }else syncTarget();
+  }else if(mouse){orbit.enabled=false;press.box=true}
+  else syncTarget();
 });
+cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()}); // no autoscroll on a middle click
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',()=>{if(flying)return;if(playing&&mode==='cam')setPlay(false);if(!press)orbit.enabled=!heldStill();syncTarget()},{passive:true,capture:true});
-orbit=new OrbitControls(vcam,cv);orbit.mouseButtons.MIDDLE=THREE.MOUSE.ROTATE;orbit.zoomToCursor=false;orbit.minDistance=.4;orbit.maxDistance=140;orbit.target.set(0,1,-2);
+orbit=new OrbitControls(vcam,cv);Object.assign(orbit.mouseButtons,{LEFT:null,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE}); // left is for selecting. Alt makes it orbit, for trackpads and mice without a middle button
+orbit.zoomToCursor=false;orbit.minDistance=.4;orbit.maxDistance=140;orbit.target.set(0,1,-2);
 orbit.addEventListener('start',()=>orbiting=true);
 orbit.addEventListener('end',()=>{const was=camEdited;orbiting=false;camEdited=false;if(was)commit()});
 let camEdited=false;
@@ -1052,7 +1059,7 @@ const up=e=>{
   if(!e.isPrimary)return;
   if(deskUp(e)){press=null;return}
   if(drag){if(press?.moved)commit();drag=null;orbit.enabled=true}
-  if(press&&!press.moved&&press.btn===0&&e.type==='pointerup'&&e.target===cv){if(pathing)pathClick(e);else if(press.add)toggleSel(press.hit?.id);else select(press.hit?.id||0)}
+  if(press&&!press.moved&&press.btn===0&&!press.turn&&e.type==='pointerup'&&e.target===cv){if(pathing)pathClick(e);else if(press.add)toggleSel(press.hit?.id);else select(press.hit?.id||0)}
   press=null;
 };
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
@@ -1242,7 +1249,7 @@ const ACT={
   pathDone:()=>endPath(true),pathCancel:()=>endPath(false),
   cut:()=>{const i=shotAt(t),c=doc.cuts[i],old=liveCam(),src=mode==='cam'?evalCam(old,t,true):{p:vcam.position,q:vcam.quaternion,f:28},e=new THREE.Euler().setFromQuaternion(src.q,'YXZ');
     if(t-c.t<.25||shotEnd(i)-t<.25)return toast('Move the playhead to where the new shot should start, then cut');
-    const n=mk(doc,'cam',{p:src.p.toArray().map(rnd),r:[e.x,e.y,e.z].map(rnd),f:rnd(src.f)});doc.cuts.splice(i+1,0,{t:rnd(t),cam:n.id});sync();sel=n.id;tab='camera';setView('cam');commit();toast('New shot. Drag in the view to frame it.')},
+    const n=mk(doc,'cam',{p:src.p.toArray().map(rnd),r:[e.x,e.y,e.z].map(rnd),f:rnd(src.f)});doc.cuts.splice(i+1,0,{t:rnd(t),cam:n.id});sync();sel=n.id;tab='camera';setView('cam');commit();toast(`New shot. ${mob()?'Drag':'Right-drag'} in the view to frame it.`)},
   uncut:()=>{const i=shotAt(t);if(doc.cuts.length===1)return;const[c]=doc.cuts.splice(i,1);doc.cuts[0].t=0;if(!doc.cuts.some(x=>x.cam===c.cam)){doc.objs=doc.objs.filter(o=>o.id!==c.cam);sync()}sel=liveCam().id;commit()},
   color:b=>{get(sel).color=b.dataset.v;sync();commit()},
   act:b=>{const o=get(sel),a=b.dataset.v,k=o.acts.find(x=>Math.abs(x.t-t)<.05);if(k)k.a=a;else if(t<.05)o.acts[0].a=a;else o.acts.push({t:rnd(t),a});o.acts.sort((x,y)=>x.t-y.t);commit()},
@@ -1251,10 +1258,10 @@ const ACT={
   fromView:()=>{const c=get(sel);if(mode!=='cam'){const p=vcam.position.clone(),q=vcam.quaternion.clone();setCamPose(c,p,q,0,0);commit();setView('cam')}},
   pick:b=>{select(+b.dataset.v)},drop:()=>{setPose(get(sel),{p:[evalObj(get(sel),t).p[0],0,evalObj(get(sel),t).p[2]]});commit()},
   template:b=>swap((SCENES[b.dataset.v]||TEMPLATES[b.dataset.v])[1]()),
-  mine:b=>{const x=lib().find(x=>x.id===b.dataset.v);if(x)try{swap(clean(x.doc))}catch{toast('That scene could not be opened')}},
+  mine:b=>{const a=lib(),x=a.find(x=>x.id===b.dataset.v);if(x)try{const d=clean(x.doc);d.lib=x.id;if(x.at){x.mine=x.at;putLib(a)}swap(d)}catch{toast('That scene could not be opened')}},
   scenes:()=>gallery(),
   keep:()=>keepScene(false),keepNew:()=>keepScene(true),
-  forget:b=>{if(b.dataset.sure){putLib(lib().filter(x=>x.id!==b.dataset.v));gallery()}else{b.dataset.sure='1';b.textContent='Delete for good?'}},
+  forget:b=>{if(b.dataset.sure){const x=rawLib().map(x=>x.id===b.dataset.v?{id:x.id,gone:true,at:Math.max(Date.now(),(x.at||0)+1),up:x.up}:x).filter(x=>x.doc||x.up||cloud.why!=='none');putRaw(x);gallery();reconcile()}else{b.dataset.sure='1';b.textContent='Delete for good?'}},
   open:()=>$('file').click(),save:()=>saveFile(slug()+'.json',new Blob([JSON.stringify(doc)],{type:'application/json'})),
   help:()=>mob()?dialog(`<h2>How to use it</h2><dl class="keys"><dt>Look around</dt><dd>Drag empty space. Pinch to zoom, two fingers to slide.</dd><dt>Move things</dt><dd>Tap to select, then drag. Use Raise for height.</dd><dt>Go through time</dt><dd>Swipe the timeline. Pinch it to zoom.</dd><dt>Change timing</dt><dd>Tap a diamond or action, then drag it. Earlier and Later move it one frame.</dd><dt>Shots</dt><dd>Drag the white handle to move a cut, the orange one to change the scene length.</dd><dt>Animate</dt><dd>Tap the diamond button to set a key, swipe to another time, move the object.</dd><dt>Make someone walk</dt><dd>Select them, tap Walk path, tap spots on the ground.</dd><dt>Frame a shot</dt><dd>Tap Camera at the top, then drag and pinch.</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`):dialog(`<h2>How to use it</h2><dl class="keys"><dt>Orbit</dt><dd>Drag empty space (or middle mouse)</dd><dt>Slide the view</dt><dd>Right-drag, or two fingers</dd><dt>Zoom</dt><dd>Scroll or pinch</dd><dt>Move things</dt><dd>Drag a person or prop. For walls and buildings, click first, then drag.</dd><dt>Frame a shot</dt><dd>Press Camera, then orbit, slide and zoom. The shot camera moves with you.</dd><dt>Make someone walk</dt><dd>Select them, press Draw path, click spots on the ground.</dd><dt>Animate anything</dt><dd>Set key, move the playhead, move the object.</dd></dl><h2>Shortcuts</h2><dl class="keys"><dt>G R S</dt><dd>Move, rotate, scale</dd><dt>Shift+A</dt><dd>Add</dd><dt>Shift+D, X</dt><dd>Duplicate, delete</dd><dt>I</dt><dd>Set key</dd><dt>P, C</dt><dd>Draw path, new shot</dd><dt>0, 7, 1, 3</dt><dd>Camera, top, front, side view</dd><dt>F</dt><dd>Zoom to selected</dd><dt>Space, ← →</dt><dd>Play, step one frame</dd><dt>Ctrl+Z</dt><dd>Undo</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`),
   closeDlg:()=>$('dlg').close(),
@@ -1264,10 +1271,13 @@ const ACT={
 Object.assign(ACT,{thirds:()=>{thirds=!thirds;showThirds();try{localStorage.setItem('blockout-thirds',thirds?'1':'0')}catch{}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)ACT[b.dataset.act]?.(b)});
 $('dlg').addEventListener('cancel',e=>{if(exporting){e.preventDefault();cancel=true}});
-/* scenes gallery: yours live in this browser, the rest ship with the page */
+/* scenes gallery: yours live in this browser, and in your account when the page runs on claude.ai. The rest ship with the page */
 const LIB='blockout-studio-scenes',thumbs=new Map();
-const lib=()=>{try{const a=JSON.parse(localStorage.getItem(LIB)||'[]');return Array.isArray(a)?a.filter(x=>typeof x?.id==='string'&&x.doc):[]}catch{return[]}};
-const putLib=a=>{try{localStorage.setItem(LIB,JSON.stringify(a));return true}catch{toast('This browser has no room left to save scenes. Use Save file in the Scene tab.');return false}};
+let libMem=null; // stands in when the browser has no room or keeps nothing
+const rawLib=()=>{let j=libMem;if(j===null)try{j=localStorage.getItem(LIB)}catch{}try{const a=JSON.parse(j||'[]');return Array.isArray(a)?a.filter(x=>typeof x?.id==='string'&&(x.doc||x.gone)):[]}catch{return[]}};
+const putRaw=a=>{const j=JSON.stringify(a);try{localStorage.setItem(LIB,j);libMem=null;return true}catch{libMem=j;return false}};
+const lib=()=>rawLib().filter(x=>x.doc); // entries marked gone wait to tell the account they were deleted
+const putLib=a=>{const ok=putRaw([...a,...rawLib().filter(x=>x.gone&&!a.some(y=>y.id===x.id))]);if(ok||cloud.on)return true;toast('This browser has no room left to save scenes. Use Save file in the Scene tab.');return false};
 function swap(d){setPlay(false);if(pathing)endPath(false);const old=hist[hi];$('dlg').close();document.body.classList.remove('sheet');mode='free';load(d);if(!doc.objs.some(isCast))setView('cam');hist.unshift(old);hi++;refresh();toast('Scene loaded. Undo brings back your last one.')}
 function thumb(d){ // draw one small frame of any scene, then put the current one back
   const was=doc,at=t,a=ASPECT[d.aspect],h=a<1?300:200;let url='';setPlay(false);
@@ -1276,18 +1286,26 @@ function thumb(d){ // draw one small frame of any scene, then put the current on
   return url;
 }
 function keepScene(fresh){
-  const a=lib(),i=fresh?-1:a.findIndex(x=>x.id===doc.lib),names=new Set(a.map(x=>x.doc.name));
+  const a=lib(),j=a.findIndex(x=>x.id===doc.lib),newer=!fresh&&j>=0&&a[j].mine!==undefined&&a[j].mine!==a[j].at,i=fresh||newer?-1:j,names=new Set(a.map(x=>x.doc.name));
   if(i<0){doc.lib=Date.now().toString(36)+Math.random().toString(36).slice(2,6);const b=doc.name;for(let n=2;names.has(doc.name);n++)doc.name=`${b} ${n}`}
-  const e={id:doc.lib,doc:structuredClone(doc),img:thumb(structuredClone(doc))};if(i<0)a.unshift(e);else a[i]=e;
-  if(putLib(a)){toast(i<0?`Saved “${doc.name}” to your scenes`:`Saved changes to “${doc.name}”`);commit();if($('dlg').open)gallery()}
+  const at=Math.max(Date.now(),(a[i]?.at||0)+1),e={...a[i],id:doc.lib,doc:structuredClone(doc),img:thumb(structuredClone(doc)),at,mine:at};if(i<0)a.unshift(e);else a[i]=e;
+  if(putLib(a)){toast(newer?`This scene was changed on another device, so yours was saved as “${doc.name}”`:i<0?`Saved “${doc.name}” to your scenes`:`Saved changes to “${doc.name}”`);commit();if($('dlg').open)gallery();reconcile()}
 }
 function gallery(){
-  const mine=lib(),card=(act,id,name,img,rm)=>`<div class="card"><button data-act="${act}" data-v="${esc(id)}">${img?`<img src="${esc(img)}" alt="">`:`<i data-th="${esc(id)}"></i>`}<span>${esc(name)}</span></button>${rm?`<button class="rm danger" data-act="forget" data-v="${esc(id)}" aria-label="Delete ${esc(name)}">Delete</button>`:''}</div>`,set=o=>Object.entries(o).map(([k,[l]])=>card('template',k,l,thumbs.get(k))).join(''),saved=mine.some(x=>x.id===doc.lib);
+  mineWas='';const saved=lib().some(x=>x.id===doc.lib),set=o=>Object.entries(o).map(([k,[l]])=>card('template',k,l,thumbs.get(k))).join('');
   dialog(`<h2>Scenes</h2><button class="go qstart" data-act="quick">${I('mQuick')}Make a quick shot in four taps</button><div class="row"><button class="go" data-act="keep">${saved?'Save changes to':'Save'} “${esc(doc.name)}”</button>${saved?'<button data-act="keepNew">Save as a new scene</button>':''}</div>
-    <h3>Your scenes</h3>${mine.length?`<div class="gal">${mine.map(x=>card('mine',x.id,x.doc.name,/^data:image\/jpeg;base64,/.test(x.img)?x.img:'',true)).join('')}</div>`:'<p>Nothing saved yet. Scenes you save stay in this browser.</p>'}
+    <div id="mine">${mineHTML()}</div>
     <h3>Made for you</h3><div class="gal">${set(SCENES)}</div><h3>Starters</h3><div class="gal">${set(TEMPLATES)}</div><div class="end"><button data-act="closeDlg">Close</button></div>`,true);
-  const next=()=>{const el=$('dlg').open&&$('dlg').querySelector('[data-th]');if(!el)return;const k=el.dataset.th,f=(SCENES[k]||TEMPLATES[k])?.[1];el.removeAttribute('data-th');if(f){const u=thumb(f());thumbs.set(k,u);const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}setTimeout(next,30)};setTimeout(next,30);
+  drawThumbs();
 }
+const card=(act,id,name,img,rm)=>`<div class="card"><button data-act="${act}" data-v="${esc(id)}">${img?`<img src="${esc(img)}" alt="">`:`<i data-th="${esc(id)}"${rm?' data-own':''}></i>`}<span>${esc(name)}</span></button>${rm?`<button class="rm danger" data-act="forget" data-v="${esc(id)}" aria-label="Delete ${esc(name)}">Delete</button>`:''}</div>`;
+function mineHTML(){const L=lib();return`<h3>Your scenes</h3>${L.length?`<div class="gal">${L.map(x=>card('mine',x.id,x.doc.name,/^data:image\/jpeg;base64,/.test(x.img)?x.img:'',true)).join('')}</div>`:'<p>Nothing saved yet.</p>'}<p class="sync">${esc(syncSays())}</p>`}
+let thumbT=0;
+function drawThumbs(){clearTimeout(thumbT);thumbT=setTimeout(()=>{ // one at a time, so the gallery opens at once
+  const el=$('dlg').open&&$('dlg').querySelector('[data-th]');if(!el)return;const k=el.dataset.th,own='own'in el.dataset;el.removeAttribute('data-th');let u='';
+  try{if(own){const x=lib().find(x=>x.id===k);if(x){u=thumb(clean(x.doc));const a=rawLib(),y=a.find(x=>x.id===k);if(y?.doc&&y.at===x.at){y.img=u;putRaw(a)}}}else{const f=(SCENES[k]||TEMPLATES[k])?.[1];if(f){u=thumb(f());thumbs.set(k,u)}}}catch{}
+  if(u){const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}drawThumbs();
+},30)}
 function dialog(h,big){$('dlg').className=big?'big':'';$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()}
 
 /* panel fields: data-f="path" writes to the selected object, "doc.x" to the scene */
@@ -1337,7 +1355,7 @@ const PANELS={
   camera(){
     const i=shotAt(t),c=isCam(get(sel))?get(sel):liveCam();if(sel!==c.id)sel=c.id;const live=c===liveCam(),q=interp(c,t),who=Object.fromEntries([[0,'Nobody'],...doc.objs.filter(o=>isCast(o)||o.id===c.look||o.id===c.follow).map(o=>[o.id,label(o)])]);
     return`<h2>${esc(label(c))}${live?`, shot ${i+1} of ${doc.cuts.length}`:', not live here'}</h2>
-    ${mode==='cam'&&live?'<p>Drag in the view to frame the shot. Scroll to move closer.</p>':`<div class="row"><button class="go" data-act="view" data-v="cam">Look through</button><button data-act="fromView" title="Move this camera to match what you see now">Use this view</button></div>`}
+    ${mode==='cam'&&live?`<p>${mob()?'Drag in the view to frame the shot. Pinch':'Right-drag in the view to frame the shot, middle-drag to slide. Scroll'} to move closer.</p>`:`<div class="row"><button class="go" data-act="view" data-v="cam">Look through</button><button data-act="fromView" title="Move this camera to match what you see now">Use this view</button></div>`}
     <h2>Move during the shot</h2><div class="row2">${btns(MOVES,'move',c.keys.length?'':c.move)}</div>
     ${c.keys.length?`<p>This camera is using its own keys. Picking a move replaces them.</p><button class="danger" data-act="clearKeys" style="width:100%">Remove keys</button>`:''}
     ${c.move!=='static'&&!c.keys.length?`<label for="f-amt">How far</label><input type="range" id="f-amt" data-f="amt" min=".05" max="1" step=".05" value="${c.amt}">`:''}
@@ -1510,7 +1528,7 @@ function paint(){
   $('undo').disabled=hi<=0;$('redo').disabled=hi>=hist.length-1;
   if(document.activeElement!==$('dur'))$('dur').value=doc.dur;
   const o=get(sel);$('hint').hidden=mob();dock();
-  $('hint').textContent=mode==='cam'?'Drag to orbit the shot camera, right-drag to slide it, scroll to get closer.':!o?'Drag empty space to orbit. Click to select, Shift-drag for several. Ctrl+K finds any command.':isCam(o)?'Press Camera to frame this shot by hand, or pick a move on the right.':isP(o)?`Drag ${label(o)} to place them, or press Draw path to make them walk.`:`Drag ${label(o)} to move it, or press G, R or S and move the mouse.`;
+  $('hint').textContent=mode==='cam'?'Right-drag to orbit the shot camera, middle-drag to slide it, scroll to get closer.':!o?'Click or drag a box to select. Right-drag orbits, middle-drag slides the view. Ctrl+K finds any command.':isCam(o)?'Press Camera to frame this shot by hand, or pick a move on the right.':isP(o)?`Drag ${label(o)} to place them, or press Draw path to make them walk.`:`Drag ${label(o)} to move it, or press G, R or S and move the mouse.`;
   timeline();wake();
 }
 $('bscenes').innerHTML=I('grid');$('bprev').innerHTML=I('back');$('bnext').innerHTML=I('next');$('bzoom').innerHTML=I('zoom');$('undo').innerHTML=I('undo');$('redo').innerHTML=I('redo');$('bstart').innerHTML=I('start');$('play').innerHTML=I('play');$('bkey').innerHTML=I('key')+'<span class="wide">Set key</span>';$('bpath').innerHTML=I('path')+'Draw path';$('bcut').innerHTML=I('cut')+'New shot';
@@ -1638,7 +1656,7 @@ function deskMove(e){
   else if(!drag&&!press.told&&!pathing&&heldStill()){press.told=true;lockedMsg(liveCam())}
 }
 function deskUp(e){
-  const p=press;if(flying){flyEnd();return true}
+  const p=press;if(p?.btn===2&&p.moved)swallow=true;if(flying){flyEnd();return true} // a right-drag that ends outside the view must not open the browser's menu
   if(p?.box){boxing=false;setStat('');orbit.enabled=true;$('band').hidden=true;const keep=p.add?picked().map(o=>o.id):[];if(p.moved&&p.q){const L=inBand(p.q);setSel([...new Set([...keep,...L])]);if(!L.length&&!keep.length)refresh()}else if(e.type==='pointerup')p.add?toggleSel(p.hit?.id):select(p.hit?.id||0);return true}
   if(aiming){aiming=null;if(p?.moved){commit();return true}}
   if(p&&p.btn===2&&!p.moved&&e.type==='pointerup'&&e.target===cv&&e.pointerType!=='touch'&&!pathing){viewMenu(e);return true}
@@ -1654,7 +1672,7 @@ function aimTo(p,yaw,pitch){ // stand at p and look along yaw and pitch, in the 
 const flyStat=()=>setStat(`Flying, <b>${flySpeed.toFixed(1)} m/s</b><i>W A S D to move, Q E down and up. Scroll changes the speed.</i>`);
 function flyKey(k){
   if(press?.btn!==2||!'wasdqe'.includes(k))return false;if(heldStill()){lockedMsg(liveCam());return true}
-  press.moved=true;if(!flying){orbit.enabled=false;if(mode==='cam')syncTarget();const a=new THREE.Euler().setFromQuaternion(vcam.quaternion,'YXZ');flying={keys:new Set(),yaw:a.y,pitch:a.x,p:vcam.position.clone(),last:performance.now()};flyStat();gizmoSet();requestAnimationFrame(flyStep)}
+  press.moved=true;aiming=null;if(!flying){orbit.enabled=false;if(mode==='cam')syncTarget();const a=new THREE.Euler().setFromQuaternion(vcam.quaternion,'YXZ');flying={keys:new Set(),yaw:a.y,pitch:a.x,p:vcam.position.clone(),last:performance.now()};flyStat();gizmoSet();requestAnimationFrame(flyStep)}
   flying.keys.add(k);return true;
 }
 function flyStep(now){
@@ -1687,7 +1705,7 @@ function copyOf(o,d){const n=structuredClone(o);n.id=doc.next++;delete n.lock;de
 Object.assign(ACT,{
   selectAll:()=>setSel(doc.objs.filter(o=>!o.lock&&!o.hidden).map(o=>o.id),tab==='scene'),none:()=>setSel([],tab==='scene'),boxSelect:()=>boxOn(),
   selectMore:()=>{addMode=!addMode;toast(addMode?'Tap things to add them to the selection':'Back to selecting one thing');refresh()},
-  lookAround:()=>{lookMode=!lookMode;orbit.enableRotate=!lookMode;toast(lookMode?'Drag to look around from where the camera stands':'Drag to orbit again');refresh()},
+  lookAround:()=>{lookMode=!lookMode;orbit.enableRotate=!lookMode;toast(lookMode?'Right-drag now looks around from where the camera stands':'Right-drag orbits again');refresh()},
   pick:b=>{const id=+b.dataset.v,list=!mob()&&tab==='scene'&&!!b.closest?.('.ol');if(shiftHeld||addMode)toggleSel(id,list);else if(list)setSel([id],true);else select(id)},
   grab:b=>modalStart(b.dataset.v),
   hide:b=>{const L=targets(b),v=!L.every(o=>o.hidden);if(!L.length)return;L.forEach(o=>v?o.hidden=true:delete o.hidden);commit();if(v)toast(`Hidden here and in exports.${mob()?'':' Alt+H shows everything again.'}`)},
@@ -1745,7 +1763,7 @@ function camPose(c,q){
   return`${c.lock?`<p class="warn">Locked, so the framing cannot be bumped.</p>${bt('lock','Unlock',c.id)}`:''}<h2>Position and aim</h2><div class="row3">${nf('p0','X',q.p[0])+nf('p1','Height',q.p[1])+nf('p2','Z',q.p[2])}</div>
   <div class="row3" style="margin-top:8px">${(nf('r1','Turn °',q.r[1]/DEG,5)+nf('r0','Tilt °',q.r[0]/DEG,5)).replaceAll('<input','<input'+dis)+nf('r2','Lean °',lean,1)}</div>${who?`<p>Turn and tilt follow ${esc(label(who))}.</p>`:''}
   <label for="f-lean">Lean</label><input type="range" id="f-lean" data-f="r2" min="-45" max="45" step="1" value="${lean}">
-  <div class="row" style="margin-top:8px"><button data-act="lookAround" class="${lookOn()?'on':''}" aria-pressed="${lookOn()}" title="Drag to aim the camera from where it stands (L)">${I('look')}Look around</button>${c.lock?'':bt('lock','Lock',c.id,' title="Keep this framing from being changed by accident"')}</div>`;
+  <div class="row" style="margin-top:8px"><button data-act="lookAround" class="${lookOn()?'on':''}" aria-pressed="${lookOn()}" title="Right-drag aims the camera from where it stands (L)">${I('look')}Look around</button>${c.lock?'':bt('lock','Lock',c.id,' title="Keep this framing from being changed by accident"')}</div>`;
 }
 /* a small picture of every shot, drawn on the main canvas and copied off before anyone sees it */
 let shotPics=[],shotKey='',shotT;
@@ -1865,7 +1883,7 @@ function palette(){
 }
 function deskHelp(){
   const S=(h,a)=>`<section><h3>${h}</h3><dl class="keys">${a.map(([k,d])=>`<dt>${k}</dt><dd>${d}</dd>`).join('')}</dl></section>`;
-  dialog(`<h2>How to use it</h2><p>Press Ctrl+K to find any command by name. Right-click things for the common ones.</p><div class="help3">${S('Look around',[['Drag','Orbit'],['Right-drag','Slide the view'],['Scroll','Move closer or away'],['Hold right mouse','then W A S D to fly, Q E for down and up, scroll for speed'],['L','Drag aims the camera in place'],['0 7 1 3','Camera, top, front, side'],['F','Zoom to selected']])}${S('Select',[['Click','One thing'],['Shift-click','Add or remove'],['Shift-drag, B','Draw a box'],['A, Alt+A','All, none'],['H, Alt+H','Hide, show all']])}${S('Move, rotate, scale',[['Drag','Slide a person or prop along the ground. Click walls and buildings first.'],['G R S','Start moving, rotating or scaling'],['X Y Z','Lock to one axis. Y is up.'],['Shift+X Y Z','Lock to the other two axes'],['1.5','Type an exact amount'],['Ctrl, Shift','Snap the other way, move slowly'],['Click, Esc','Keep, or put it back'],['End, Shift+End','Drop to floor, drop onto what is below'],['N','Snap on or off']])}${S('Edit',[['Shift+A','Add'],['Shift+D','Duplicate, then move it'],['X','Delete'],['Ctrl+C, Ctrl+V','Copy and paste things or keys'],['Ctrl+Z','Undo']])}${S('Animate',[['P','Draw a path to walk along'],['I','Set key. Then move the playhead and move the thing.'],['C','New shot at the playhead'],['Space, ← →','Play, step one frame'],['Shift+← →','Previous or next key'],['[ and ]','Loop between two points']])}${S('Timeline',[['Ctrl+scroll','Zoom'],['Shift-click, Shift-drag','Select several keys'],['Drag','Change the timing'],['Alt-drag','Copy keys'],['Ctrl+V','Paste keys at the playhead, onto whatever is selected'],['Delete','Delete keys']])}</div><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`,true);
+  dialog(`<h2>How to use it</h2><p>Press Ctrl+K to find any command by name. Right-click things for the common ones.</p><div class="help3">${S('Look around',[['Right-drag','Orbit'],['Middle-drag','Slide the view. Shift with right-drag does the same.'],['Alt-drag','Orbit with the left button, for trackpads'],['Scroll','Move closer or away'],['Hold right mouse','then W A S D to fly, Q E for down and up, scroll for speed'],['L','Right-drag aims the camera in place'],['0 7 1 3','Camera, top, front, side'],['F','Zoom to selected']])}${S('Select',[['Click','One thing'],['Drag empty space','Draw a box around things'],['Shift-click, Shift-drag','Add to what is selected'],['B','Draw a box, even over people and props'],['A, Alt+A','All, none'],['H, Alt+H','Hide, show all']])}${S('Move, rotate, scale',[['Drag','Slide a person or prop along the ground. Click walls and buildings first.'],['G R S','Start moving, rotating or scaling'],['X Y Z','Lock to one axis. Y is up.'],['Shift+X Y Z','Lock to the other two axes'],['1.5','Type an exact amount'],['Ctrl, Shift','Snap the other way, move slowly'],['Click, Esc','Keep, or put it back'],['End, Shift+End','Drop to floor, drop onto what is below'],['N','Snap on or off']])}${S('Edit',[['Shift+A','Add'],['Shift+D','Duplicate, then move it'],['X','Delete'],['Ctrl+C, Ctrl+V','Copy and paste things or keys'],['Ctrl+Z','Undo']])}${S('Animate',[['P','Draw a path to walk along'],['I','Set key. Then move the playhead and move the thing.'],['C','New shot at the playhead'],['Space, ← →','Play, step one frame'],['Shift+← →','Previous or next key'],['[ and ]','Loop between two points']])}${S('Timeline',[['Ctrl+scroll','Zoom'],['Shift-click, Shift-drag','Select several keys'],['Drag','Change the timing'],['Alt-drag','Copy keys'],['Ctrl+V','Paste keys at the playhead, onto whatever is selected'],['Delete','Delete keys']])}</div><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`,true);
 }
 
 addEventListener('keydown',e=>{
@@ -2340,6 +2358,76 @@ Object.assign(ACT,{
   qPick:b=>{const k=['who','act','cam','place'][qs.step];qs[k]=b.dataset.v;buzz();if(qs.step===3)return quickMake();qs.step++;quick()},
   coach:()=>{document.body.classList.remove('sheet');if(coach)clearInterval(coach.x);coach={i:0};Object.assign(coachSeen,{orbit:false,rig:false,commit:false});sel=0;selKey=null;tool='move';if(mode==='cam')setView('free');touch();refresh();coachRun()},coachEnd:()=>coachEnd()
 });
+
+/* ---------- your scenes on every device ----------
+   Each saved scene is one document in the part of the page's database that only this person can read. An entry here remembers the version
+   (at) and the version the account last had (up), so it is clear which side changed. Deleting leaves a small marker: a scene that is
+   simply missing from the account is uploaded, never taken for deleted. When both sides changed, both are kept. */
+const cloud={on:false,why:globalThis.claude?.use?'wait':'none',col:null,uid:'',has:new Map(),busy:false,again:false,bad:new Map(),left:0,retry:0};
+function syncSays(){
+  if(cloud.why==='none')return'Scenes you save stay in this browser. To move one to another device, use Save file in the Scene tab.';
+  if(cloud.why==='wait')return'Looking for scenes from your other devices...';
+  if(cloud.bad.size)return[...cloud.bad.values()][0].says;
+  if(cloud.why==='late'||cloud.left)return'Your account cannot be reached right now. Scenes are saved here and will sync later.';
+  return'Synced to your Claude account, so these also show up on your phone and computer.';
+}
+let mineWas='',mineHeld=false;
+function showMine(){const m=$('dlg').open&&$('mine');if(!m||mineHeld||m.querySelector('[data-sure]'))return;const h=mineHTML();if(h!==mineWas||m.innerHTML==='')m.innerHTML=mineWas=h;drawThumbs()}
+$('dlg').addEventListener('pointerdown',()=>{mineHeld=true},true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{if(mineHeld)setTimeout(()=>{mineHeld=false;showMine()},350)},true); // never swap a card under a finger
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* settle what is saved here against what the account has. Changes the list and returns what has to be sent */
+function settleScenes(a){
+  const out=[],send=[],had=new Set();
+  a.forEach((e,i)=>{
+    const r=cloud.has.get(e.id),first=!Number.isFinite(e.at);if(first)e.at=Date.now()-i-1; // saved before scenes had versions
+    const base=e.up?.u===cloud.uid?e.up.at:undefined,here=e.at!==base,there=!!r&&r.at!==base;had.add(e.id);
+    const take=()=>{if(!r.gone)out.push({id:e.id,doc:r.doc,at:r.at,mine:0,up:{u:cloud.uid,at:r.at}})};
+    if(r&&r.at===e.at){if(!e.gone||!r.gone)e.up={u:cloud.uid,at:e.at};if(!e.gone)out.push(e);return}
+    if(!r){if(!e.gone){out.push(e);send.push(e)}return}
+    if(base!==undefined&&r.at<base){out.push(e);send.push(e);return} // an old copy came back: ours is newer
+    if(!here||first)return take(); // without a version it can only be the older one
+    if(!there){out.push(e);send.push(e);return}
+    if(r.gone){if(!e.gone){out.push(e);send.push(e)}return}
+    if(!e.gone&&JSON.stringify({...e.doc,lib:0})!==JSON.stringify({...r.doc,lib:0})){const id=newId()+i,c={...e,id,doc:{...e.doc,lib:id,name:`${e.doc.name} (this device)`.slice(0,80)},up:undefined};if(doc.lib===e.id){doc.lib=id;c.mine=c.at}out.push(c);send.push(c)}
+    take();
+  });
+  for(const[id,r]of cloud.has)if(!had.has(id)&&!r.gone)out.push({id,doc:r.doc,at:r.at,mine:0,up:{u:cloud.uid,at:r.at}});
+  return{list:out.sort((x,y)=>(y.at||0)-(x.at||0)),send};
+}
+async function reconcile(){
+  if(!cloud.on)return;if(cloud.busy){cloud.again=true;return}cloud.busy=true;clearTimeout(cloud.retry);
+  try{do{
+    cloud.again=false;const was=JSON.stringify(rawLib()),{list,send}=settleScenes(rawLib());if(JSON.stringify(list)!==was)putRaw(list);
+    cloud.left=0;showMine();
+    for(const e of send){
+      if(cloud.bad.get(e.id)?.at===e.at)continue;const body=e.gone?{v:1,at:e.at,gone:true}:{v:1,at:e.at,doc:e.doc};
+      try{
+        if(!e.gone&&new Blob([JSON.stringify(body)]).size>250000)throw{code:'too_big'};
+        await cloud.col.doc(e.id).set(body);cloud.bad.delete(e.id);if(!(cloud.has.get(e.id)?.at>e.at))cloud.has.set(e.id,e.gone?{at:e.at,gone:true}:{at:e.at,doc:e.doc});
+        const a=rawLib(),y=a.find(x=>x.id===e.id);if(y){y.up={u:cloud.uid,at:e.at};putRaw(a)}
+      }catch(x){
+        const c=x?.code,n=e.doc?.name||'A scene';
+        if(c==='too_big'||c==='invalid_argument')cloud.bad.set(e.id,{at:e.at,says:`“${n}” is too big to sync, so it stays on this device. Use Save file to move it.`});
+        else if(c==='quota_exceeded')cloud.bad.set(e.id,{at:e.at,says:'The space for synced scenes is full. Delete some to make room. Everything is still saved on this device.'});
+        else{cloud.left++;if(c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){cloud.on=false;cloud.why='late';break}}
+      }
+    }
+  }while(cloud.again&&cloud.on)}finally{cloud.busy=false;if(cloud.on&&cloud.left)cloud.retry=setTimeout(reconcile,30000);showMine()}
+}
+async function syncStart(){
+  if(!globalThis.claude?.use)return;const late=setTimeout(()=>{if(cloud.why==='wait'){cloud.why='late';showMine()}},12000),off=why=>{clearTimeout(late);cloud.on=false;cloud.why=why;showMine()};
+  try{
+    const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),uid=await user?.id();if(!db||!uid)return off('none');
+    cloud.uid=uid;cloud.col=db.collection('data/users/'+uid);
+    cloud.col.onSnapshot(q=>{
+      if(q.metadata.fromCache||q.metadata.hasPendingWrites)return;const m=new Map(); // only trust what the account has confirmed
+      for(const d of q.docs){const x=d.data();if(!x||!Number.isFinite(x.at))continue;if(x.gone===true){m.set(d.id,{at:x.at,gone:true});continue}try{const c=clean(JSON.parse(JSON.stringify(x.doc)));c.lib=d.id;m.set(d.id,{at:x.at,doc:c})}catch{}}
+      clearTimeout(late);cloud.has=m;cloud.on=true;cloud.why='on';reconcile();
+    },()=>off('late'));
+  }catch{off('late')}
+}
+addEventListener('online',()=>reconcile());
+syncStart();
 
 /* ---------- start ---------- */
 function start(hot){

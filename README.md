@@ -23,7 +23,7 @@ H.264 MP4, 24 fps, no sound, 2 to 30 seconds, up to 1080p. That fits the publish
 
 ## On a computer
 
-Shift-click or Shift-drag selects several things. **G**, **R** and **S** move, rotate and scale with the mouse; X, Y or Z locks an axis, and typing a number sets the exact amount. Hold the right mouse button with W A S D to fly. In the timeline, Ctrl+scroll zooms, Shift selects several keys, Alt-drag copies them, and Ctrl+C and Ctrl+V move them to another time or another object. **Ctrl+K** finds any command by name, and Help lists every shortcut.
+Right-drag orbits, middle-drag slides the view, and scroll moves closer. Click selects, dragging over empty space draws a selection box, and Shift adds to the selection. Dragging a person or prop still moves it. On a trackpad, Alt-drag orbits. **G**, **R** and **S** move, rotate and scale with the mouse; X, Y or Z locks an axis, and typing a number sets the exact amount. Hold the right mouse button with W A S D to fly. In the timeline, Ctrl+scroll zooms, Shift selects several keys, Alt-drag copies them, and Ctrl+C and Ctrl+V move them to another time or another object. **Ctrl+K** finds any command by name, and Help lists every shortcut.
 
 ## On a phone
 
@@ -31,7 +31,11 @@ In Camera view, the buttons under the picture set what one finger does: Orbit, L
 
 ## Saving
 
-**Save** (Ctrl+S) adds the scene to the Scenes gallery in that browser. For a backup, or to move to another computer, use Save file and Open file in the Scene tab.
+**Save** (Ctrl+S) adds the scene to the Scenes gallery. When the page runs as a claude.ai artifact, saved scenes also sync to your Claude account, so a scene saved on a phone shows up on a computer and the other way round. The unsaved scene you are working on stays on its own device. If two devices change the same scene, both versions are kept.
+
+Opened as a local file, scenes stay in that browser. For a backup, or to move one by hand, use Save file and Open file in the Scene tab.
+
+Syncing needs the artifact's `db` and `user` capabilities. Each scene is one document under `data/users/<id>`, which only that person can read, at most 256 KB each.
 
 ## Adding a built-in scene
 
