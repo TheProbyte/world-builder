@@ -4,11 +4,15 @@ A simple 3D blockout tool that runs in the browser. Build a rough scene, animate
 
 Open `index.html` in Chrome, Edge or Safari. There is nothing to install, but it needs an internet connection to load three.js and mp4-muxer.
 
+## Quickest start
+
+**Quick shot** makes a finished, editable shot from four choices: who, what they do, how the camera moves, and where.
+
 ## Workflow
 
 1. **Scenes**: open a starter (street, dialogue, chase, drive-by, empty), a scene made for you, or one you saved.
 2. **+**: add people, cars, walls, props and landscape (sea, rocks, pines, hills). Drag them into place.
-3. **Draw path**: select a person and click spots on the ground. They walk or run there on their own.
+3. **Draw path**: select a person and click spots on the ground. They walk or run there on their own. Or press **Record** and drag them while time runs. Pick a **Walk style** and a **Body** for each person in the Object tab; the prompt describes the walk in words.
 4. **Camera**: look through the shot camera, drag to frame it, then pick a move such as push in, circle or slide.
 5. **New shot**: cut to a new camera at the playhead.
 6. **Export**: make the MP4, say who each coloured stand-in becomes, and copy the prompt.
@@ -23,7 +27,7 @@ Shift-click or Shift-drag selects several things. **G**, **R** and **S** move, r
 
 ## On a phone
 
-Swipe the timeline under the fixed playhead and pinch it to zoom. Tap a key or action to select it, then drag to retime it. The toolbar at the bottom changes with the selection. Turn the phone sideways to get the picture and controls side by side.
+In Camera view, the buttons under the picture set what one finger does: Orbit, Look, Slide, Zoom or Lean. Swipe the timeline under the fixed playhead and pinch it to zoom. Tap a key or action to select it, then drag to retime it. The toolbar at the bottom changes with the selection. Turn the phone sideways to get the picture and controls side by side.
 
 ## Saving
 

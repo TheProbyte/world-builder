@@ -300,7 +300,7 @@ body.recording #strip:not(.cam){pointer-events:none;opacity:.45}body.recording .
  body.sheet .fab{display:none}
  .fab.l{left:8px;background:var(--blue);color:var(--blue-ink)}.fab.r{right:8px}.fab svg.i{width:24px;height:24px}
  #toast{top:64px;font-size:14px;line-height:1.35;text-align:center;width:max-content}#pathbar{z-index:4}
- #camtag{top:auto;bottom:6px}
+ #camtag{top:auto;bottom:6px}#bthirds{top:auto;bottom:6px}
  #camcap{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:absolute;left:8px;right:8px;bottom:5px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 4px #000c;pointer-events:none}#camcap[hidden]{display:none}
  /* dock: back and more stay put, the common tools sit between them */
  #dock{padding-bottom:env(safe-area-inset-bottom)}#dock>.fix{padding:4px 2px}#dock>.fix button{min-width:54px;padding:0 5px}#dock>.fix.last{border-right:0;border-left:1px solid var(--line)}#dock .fix.last button{background:none;color:var(--soft)}#dock>.more{gap:0;padding:4px 2px}#dock>.more button{flex:1 0 auto;min-width:64px;padding:0 4px}
@@ -1118,13 +1118,13 @@ function resize(){W=view.clientWidth||1;H=view.clientHeight||1;if(exporting)retu
 new ResizeObserver(resize).observe(view);
 function layout(){
   const a=ASPECT[doc.aspect],small=W<560;
-  if(mode==='cam'){const pad=small?8:26,w=Math.min(W-pad*2,(H-pad*2)*a),h=w/a;frameRect={w,h};Object.assign($('frame').style,{left:(W-w)/2+'px',top:(H-h)/2+'px',width:w+'px',height:h+'px'});$('camtag').textContent=tagText()}
+  if(mode==='cam'){const pad=small?8:26,w=Math.min(W-pad*2,(H-pad*2)*a),h=w/a;frameRect={w,h};Object.assign($('frame').style,{left:(W-w)/2+'px',top:(H-h)/2+'px',width:w+'px',height:h+'px'});$('camtag').textContent=tagText(w<190?2:w<255?1:0)}
   else{const m=small?120:250,w=a>=1?m:m*.62*Math.max(a,.7),h=w/a;frameRect={w:Math.round(w),h:Math.round(h),x:W-Math.round(w)-12,y:12};Object.assign($('pip').style,{left:frameRect.x+'px',bottom:'12px',width:frameRect.w+'px',height:frameRect.h+'px'});$('pip').firstChild.textContent=tagText()}
   $('frame').hidden=mode!=='cam';$('pip').hidden=mode==='cam'||!!pathing; // out of the way while spots are picked
   
   const nm=$('scname').firstChild;if(nm.textContent!==doc.name)nm.textContent=doc.name;if(TL.dataset.sec!==''+doc.dur){TL.dataset.sec=doc.dur;TL.style.setProperty('--sec',doc.dur)}
 }
-const tagText=()=>`Shot ${shotAt(t)+1} · ${label(liveCam())} · ${Math.round(evalCam(liveCam(),t).f)} mm`;
+const tagText=short=>`${short>1?'':`Shot ${shotAt(t)+1} · `}${short?'':label(liveCam())+' · '}${Math.round(evalCam(liveCam(),t).f)} mm`; // tall frames have no room for the name
 function draw(){
   if(pv)return pvDraw();
   place(t);const e=aimScam();layout();gizmoSet();
@@ -1921,7 +1921,7 @@ async function exportMP4(){
       const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(pickC.cfg);
       const n=Math.round(doc.dur*fps),us=1e6/fps,rest=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
       for(let i=0;i<n;i++){
-        if(cancel||err)break;shoot(i/fps);const f=new VideoFrame(cv,{timestamp:Math.round(i*us),duration:Math.round(us)});enc.encode(f,{keyFrame:i%(fps*2)===0});f.close();
+        if(cancel||err)break;shoot(i/fps);const f=new VideoFrame(cv,{timestamp:Math.round(i*us),duration:Math.round(us)});enc.encode(f,{keyFrame:true}); /* whole frames only: predicted ones left coloured specks behind moving edges in Chrome's own encoder */ f.close();
         if(i%4===0){$('prog').value=i/n;$('progt').textContent=`Frame ${i+1} of ${n}`;await rest()}while(enc.encodeQueueSize>6&&!err)await new Promise(r=>setTimeout(r,4));
       }
       if(cancel||err){if(enc.state!=='closed')enc.close();if(err)throw err;return null}
