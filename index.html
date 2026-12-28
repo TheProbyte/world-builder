@@ -248,6 +248,7 @@ kbd{font:inherit;font-size:13px;color:var(--soft)}button:hover kbd,button:focus 
 @media(pointer:coarse){.list .ol button:not(.nm){width:44px}.ol .faint{opacity:.6}}
 </style>
 <style id="css-mobile">
+details summary{cursor:pointer;padding:12px 0}.why{user-select:text;-webkit-user-select:text;overflow-wrap:anywhere;color:var(--soft)}
 .sync{margin:12px 0 0;color:var(--soft)}
 /* pieces shared by every width: quick shot cards, full-screen preview, recording */
 .qcards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -1924,33 +1925,62 @@ async function offscreen(fn){ // borrow the main canvas at export size, with eve
   try{return await fn(w,h)}finally{exporting=false;t=keep;document.body.classList.remove('exporting');helpers.visible=true;gh.visible=true;resize();touch();refresh()}
 }
 async function still(){const b=await offscreen(()=>{shoot(t);return new Promise(r=>cv.toBlob(r,'image/png'))});if(b)saveFile(`${slug()}-${t.toFixed(1)}s.png`,b)}
-async function codecFor(width,height,framerate){
-  if(!globalThis.VideoEncoder)return null;const base={width,height,framerate,bitrate:Math.round(width*height*framerate*.42),latencyMode:'quality'};
-  for(const[c,mux]of[['avc1.640033','avc'],['avc1.4d0033','avc'],['avc1.42e033','avc'],['avc1.640028','avc'],['avc1.42e01f','avc'],['vp09.00.41.08','vp9']]){const cfg={...base,codec:c,...(mux==='avc'&&{avc:{format:'avc'}})};try{if((await VideoEncoder.isConfigSupported(cfg)).supported)return{cfg,mux}}catch{}}
-  return null;
+/* Ways to make the file, best first. A graphics card's encoder can say yes to a setting and then fail partway, so the browser's own
+   encoder goes first. copy: hand over plain pixels in place of the live canvas, for when the picture cannot be read from the card. */
+async function waysFor(width,height,framerate){
+  if(!globalThis.VideoEncoder)return[];const base={width,height,framerate,bitrate:Math.round(width*height*framerate*.42),latencyMode:'quality'},yes=[];
+  for(const hardwareAcceleration of['prefer-software','no-preference'])for(const codec of['avc1.640033','avc1.4d0033','avc1.42e033','avc1.640028','avc1.42e01f','vp09.00.41.08']){
+    const mux=codec[0]==='a'?'avc':'vp9',cfg={...base,codec,hardwareAcceleration,...(mux==='avc'&&{avc:{format:'avc'}})};
+    try{if((await VideoEncoder.isConfigSupported(cfg)).supported)yes.push({cfg,mux,soft:hardwareAcceleration==='prefer-software'})}catch{}
+  }
+  const S=yes.filter(x=>x.soft&&x.mux==='avc'),A=yes.filter(x=>!x.soft&&x.mux==='avc'),V=yes.filter(x=>x.mux==='vp9');
+  return[S[0],S[0]&&{...S[0],copy:true},A[0],A[0]&&{...A[0],copy:true},S.find(x=>x.cfg.codec.startsWith('avc1.42')),A.find(x=>x.cfg.codec.startsWith('avc1.42')),V[0]&&{...V[0],copy:true}].filter(Boolean);
+}
+async function encodeWith(way,{Muxer,ArrayBufferTarget},w,h,fps){ // one full try. Null when cancelled, throws when this way does not work
+  const n=Math.round(doc.dur*fps),us=1e6/fps,target=new ArrayBufferTarget(),mux=new Muxer({target,video:{codec:way.mux,width:w,height:h,frameRate:fps},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  let err=null,got=0,last=performance.now(),flat=null;const rest=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+  const enc=new VideoEncoder({output:(c,m)=>{last=performance.now();if(err)return;try{mux.addVideoChunk(c,m);got++}catch(e){err=e}},error:e=>{err??=e}});
+  const check=()=>{if(err)throw err;if(renderer.getContext().isContextLost())throw Object.assign(new Error('Graphics were reset'),{lost:true});if(performance.now()-last>20000)throw new Error('The encoder stopped answering')};
+  if(way.copy){flat=document.createElement('canvas');flat.width=w;flat.height=h;flat=flat.getContext('2d',{willReadFrequently:true,alpha:false})}
+  try{
+    enc.configure(way.cfg);
+    for(let i=0;i<n;i++){
+      if(cancel)return null;check();shoot(i/fps);if(flat)flat.drawImage(cv,0,0);
+      const f=new VideoFrame(flat?flat.canvas:cv,{timestamp:Math.round(i*us),duration:Math.round(us)});
+      try{enc.encode(f,{keyFrame:true})}finally{f.close()} // whole frames only: predicted ones left coloured specks behind moving edges in Chrome's own encoder
+      if(i%4===0){$('prog').value=i/n;$('progt').textContent=`Frame ${i+1} of ${n}`;await rest()}
+      if(enc.encodeQueueSize<=6)last=performance.now();
+      while(enc.encodeQueueSize>6){if(cancel)return null;check();await new Promise(r=>setTimeout(r,4))}
+    }
+    let done=false;last=performance.now();enc.flush().then(()=>{done=true},e=>{err??=e});
+    while(!done){if(cancel)return null;check();await new Promise(r=>setTimeout(r,10))}
+    check();if(got!==n)throw new Error(`Only ${got} of ${n} frames came back`);
+    mux.finalize();return new Blob([target.buffer],{type:'video/mp4'});
+  }finally{if(enc.state!=='closed')try{enc.close()}catch{}}
 }
 async function exportMP4(){
-  const[w,h]=size(),fps=doc.fps,pickC=await codecFor(w,h,fps);
-  if(!pickC)return dialog('<h2>This browser cannot make MP4 files</h2><p>Open this page in an up-to-date Chrome, Edge or Safari on a computer. Your scene can come with you: use Save file in the Scene tab here, then Open file there.</p><div class="end"><button class="go" data-act="closeDlg">OK</button></div>');
+  const[w,h]=size(),fps=doc.fps,ways=await waysFor(w,h,fps),ok='<div class="end"><button class="go" data-act="closeDlg">OK</button></div>';
+  if(!ways.length)return dialog(`<h2>This browser cannot make MP4 files</h2><p>Open this page in an up-to-date Chrome, Edge or Safari on a computer. Your scene can come with you: use Save file in the Scene tab here, then Open file there.</p>${ok}`);
   cancel=false;result=null;dialog('<h2>Making the MP4</h2><progress id="prog" max="1" value="0" aria-label="Export progress"></progress><p id="progt">Starting</p><div class="end"><button data-act="cancelExport">Cancel</button></div>');
-  try{
-    const{Muxer,ArrayBufferTarget}=await import('mp4-muxer');
-    const blob=await offscreen(async()=>{
-      const target=new ArrayBufferTarget(),mux=new Muxer({target,video:{codec:pickC.mux,width:w,height:h,frameRate:fps},fastStart:'in-memory'});let err=null;
-      const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>err=e});enc.configure(pickC.cfg);
-      const n=Math.round(doc.dur*fps),us=1e6/fps,rest=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
-      for(let i=0;i<n;i++){
-        if(cancel||err)break;shoot(i/fps);const f=new VideoFrame(cv,{timestamp:Math.round(i*us),duration:Math.round(us)});enc.encode(f,{keyFrame:true}); /* whole frames only: predicted ones left coloured specks behind moving edges in Chrome's own encoder */ f.close();
-        if(i%4===0){$('prog').value=i/n;$('progt').textContent=`Frame ${i+1} of ${n}`;await rest()}while(enc.encodeQueueSize>6&&!err)await new Promise(r=>setTimeout(r,4));
-      }
-      if(cancel||err){if(enc.state!=='closed')enc.close();if(err)throw err;return null}
-      await enc.flush();if(err)throw err;mux.finalize();return new Blob([target.buffer],{type:'video/mp4'});
-    });
-    if(!blob)return $('dlg').close();
-    result=blob;const url=URL.createObjectURL(blob);
-    dialog(`<h2>Your reference video is ready</h2><video id="vid" src="${url}" controls loop muted playsinline></video><p>${w} × ${h}, ${fps} fps, ${doc.dur} s, ${(blob.size/1e6).toFixed(1)} MB</p>${pickC.mux!=='avc'?'<p class="warn">This browser has no H.264 encoder, so the file uses VP9, which some apps refuse. Chrome, Edge or Safari make the standard kind.</p>':''}<p>Upload it to Seedance as a reference video, then paste the prompt from the Export tab.</p><div class="end"><button data-act="closeDlg">Close</button><button class="go" data-act="saveMp4">Save MP4</button></div>`);
-    $('dlg').addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});$('vid').play().catch(()=>{});
-  }catch(e){console.error(e);dialog('<h2>The export stopped</h2><p>The video encoder ran into a problem. Try 720p or 480p, or close other heavy tabs and try again.</p><div class="end"><button class="go" data-act="closeDlg">OK</button></div>')}
+  let lib;try{lib=await import('mp4-muxer')}catch(e){console.error(e);return dialog(`<h2>The export could not start</h2><p>Part of the page did not load. Check your connection, reload the page and try again. Your scene is saved.</p>${ok}`)}
+  if(cancel)return $('dlg').close();
+  let blob=null,used=null;const why=[];
+  try{blob=await offscreen(async()=>{
+    for(const way of ways){
+      if(why.length){$('progt').textContent='That did not work. Trying another way.';await new Promise(r=>setTimeout(r,400))}
+      try{used=way;return await encodeWith(way,lib,w,h,fps)}
+      catch(e){console.warn('Export try failed',way,e);why.push(`${way.cfg.codec}${way.soft?' software':''}${way.copy?' copy':''}: ${String(e?.message||e).replace(/\.$/,'')}`);if(e?.lost)throw e}
+    }
+    throw new Error('No way worked');
+  })}catch(e){
+    if(e?.lost)return dialog(`<h2>The export stopped</h2><p>Your computer reset its graphics during the export. Reload the page and try again. Your scene is saved.</p>${ok}`);
+    if(!why.length)why.push(e?.message||String(e));
+    return dialog(`<h2>The export stopped</h2><p>Every way of making the video failed on this computer. ${h>480&&w>480?'Try a smaller size in the Export tab, or open':'Open'} the page in another browser, such as Chrome or Edge.</p><details><summary>Details</summary><p class="why">${esc(`${w} × ${h}, ${fps} fps, ${doc.dur} s. ${[...new Set(why)].join('. ')}`)}</p></details>${ok}`);
+  }
+  if(!blob)return $('dlg').close();
+  result=blob;const url=URL.createObjectURL(blob);
+  dialog(`<h2>Your reference video is ready</h2><video id="vid" src="${url}" controls loop muted playsinline></video><p>${w} × ${h}, ${fps} fps, ${doc.dur} s, ${(blob.size/1e6).toFixed(1)} MB</p>${used.mux!=='avc'?'<p class="warn">This browser could not make H.264, so the file uses VP9, which some apps refuse. Chrome, Edge or Safari usually make the standard kind.</p>':''}<p>Upload it to Seedance as a reference video, then paste the prompt from the Export tab.</p><div class="end"><button data-act="closeDlg">Close</button><button class="go" data-act="saveMp4">Save MP4</button></div>`);
+  $('dlg').addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});$('vid').play().catch(()=>{});
 }
 
 /* ---------- motion: pickers for walks, actions and builds ---------- */
