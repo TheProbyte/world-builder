@@ -889,6 +889,7 @@ function commit(){
   hist=hist.slice(0,hi+1);hist.push(s);if(hist.length>120)hist.shift();hi=hist.length-1;touch();refresh();
   clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,s)}catch{}},250);
 }
+for(const e of['pagehide','visibilitychange'])addEventListener(e,()=>{if(hi<0||(e!=='pagehide'&&!document.hidden))return;clearTimeout(saveT);try{localStorage.setItem(LS,hist[hi])}catch{}},true); // closing the tab must not lose the last change
 function step(d){if(hi+d<0||hi+d>=hist.length)return;clearTimeout(saveT);hi+=d;load(JSON.parse(hist[hi]),true);try{localStorage.setItem(LS,hist[hi])}catch{}}
 function load(d,keep){doc=d;tables.clear();if(!get(sel))sel=0;selKey=null;t=clamp(t,0,doc.dur);sync();lightUp();touch();if(!keep){hist=[];hi=-1;t=0;sel=get(d.first)?d.first:0;tab=isCam(get(sel))?'camera':'object';frameAll();commit()}refresh()}
 /* accept only what a scene file may hold */
