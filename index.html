@@ -990,7 +990,8 @@ function layout(){
   const a=ASPECT[doc.aspect],small=W<560;
   if(mode==='cam'){const pad=small?8:26,w=Math.min(W-pad*2,(H-pad*2)*a),h=w/a;frameRect={w,h};Object.assign($('frame').style,{left:(W-w)/2+'px',top:(H-h)/2+'px',width:w+'px',height:h+'px'});$('camtag').textContent=tagText()}
   else{const m=small?120:250,w=a>=1?m:m*.62*Math.max(a,.7),h=w/a;frameRect={w:Math.round(w),h:Math.round(h),x:W-Math.round(w)-12,y:12};Object.assign($('pip').style,{left:frameRect.x+'px',bottom:'12px',width:frameRect.w+'px',height:frameRect.h+'px'});$('pip').firstChild.textContent=tagText()}
-  $('frame').hidden=mode!=='cam';$('pip').hidden=mode==='cam';
+  $('frame').hidden=mode!=='cam';$('pip').hidden=mode==='cam'||!!pathing; // out of the way while spots are picked
+  
   const nm=$('scname').firstChild;if(nm.textContent!==doc.name)nm.textContent=doc.name;if(TL.dataset.sec!==''+doc.dur){TL.dataset.sec=doc.dur;TL.style.setProperty('--sec',doc.dur)}
 }
 const tagText=()=>`Shot ${shotAt(t)+1} · ${label(liveCam())} · ${Math.round(evalCam(liveCam(),t).f)} mm`;
@@ -1006,7 +1007,7 @@ function draw(){
   const s=nodes.get(sel);outline.visible=!!s&&!playing&&!KINDS[get(sel).kind]?.fix&&!(isCam(get(sel))&&mode==='cam');drawOutline(outline.visible?s:null);dressCams();guide.value=mode==='cam'?0:1;
   trails.visible=!playing;if(!playing)drawTrails();
   helpers.visible=true;renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.render(scene,vcam);
-  if(mode!=='cam'){
+  if(mode!=='cam'&&!pathing){
     const g=gh.visible,b=frameRect;helpers.visible=false;gh.visible=false;guide.value=0;renderer.shadowMap.autoUpdate=false;renderer.setScissorTest(true);renderer.setViewport(b.x,b.y,b.w,b.h);renderer.setScissor(b.x,b.y,b.w,b.h);renderer.render(scene,scam);renderer.setScissorTest(false);renderer.shadowMap.autoUpdate=true;helpers.visible=true;gh.visible=g;
   }
   tags();
@@ -1468,11 +1469,11 @@ function drawFig(cn,now){
   applyPose(j,poseFor(a,tt,since,ph,v,{st,B,sc:1,v,go:go?1:0}));j.root.updateMatrixWorld(true);
   const x=cn.getContext('2d'),low=a==='lie'||a==='fall',k=H/(low?1.75:a==='cheer'||a==='wave'||wk==='skip'?2.32:2.02)*(B.h/1.8),ca=C(.62),sa=S(.62),cx=W/2+(low?.75*k:0),cy=H-5*r,P=(n,X=0,Y=0,Z=0)=>{const q=v1.set(X,Y,Z).applyMatrix4(n.matrixWorld);return[cx+(q.x*sa+q.z*ca)*k,cy-q.y*k]};
   x.clearRect(0,0,W,H);x.lineCap=x.lineJoin='round';x.fillStyle='#0004';x.beginPath();x.ellipse(W/2,cy+r,.36*k,.05*k,0,0,TAU);x.fill();
-  const stroke=(c,wd,...pts)=>{x.strokeStyle=c;x.lineWidth=Math.max(1.5*r,wd*k);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()},on=cn.parentElement.classList.contains('on'),far=on?'#b9d0f7':'#8f959e',ink='#f4f5f7';
+  const stroke=(c,wd,...pts)=>{x.strokeStyle=c;x.lineWidth=Math.max(1.5*r,wd*k);x.beginPath();pts.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.stroke()},on=cn.parentElement.classList.contains('on'),far=on?'#8b9197':'#8f959e',ink=on?'#1f262a':'#f4f5f7';
   const arm=(s,c)=>stroke(c,.085*B.ar,P(j[s+'a']),P(j[s+'f']),P(j[s+'f'],0,-.3*B.arm,0)),leg=(s,c)=>{stroke(c,.12*B.lr,P(j[s+'t']),P(j[s+'k']),P(j[s+'s']));stroke(c,.07,P(j[s+'s'],0,-.02,-.03),P(j[s+'s'],0,-.02,.16))};
   arm('l',far);leg('l',far);
   stroke(ink,.2*(B.wa+B.dp)/2,P(j.hip,0,.03,0),P(j.chest));stroke(ink,.23*(B.ch+B.dp)/2,P(j.chest),P(j.chest,0,.15*B.torso,0));if(B.belly){x.fillStyle=ink;x.beginPath();x.arc(...P(j.torso,0,.1,.06),.21*k,0,TAU);x.fill()}
-  leg('r',ink);arm('r',ink===far?ink:'#d5d9df');const hd=P(j.head,0,.034+.146*B.head,0),ns=P(j.head,0,.17*B.head,.2*B.head);stroke(ink,.05,hd,ns);x.fillStyle=ink;x.beginPath();x.arc(...hd,.135*B.head*k,0,TAU);x.fill();
+  leg('r',ink);arm('r',on?'#4a5258':'#d5d9df');const hd=P(j.head,0,.034+.146*B.head,0),ns=P(j.head,0,.17*B.head,.2*B.head);stroke(ink,.05,hd,ns);x.fillStyle=ink;x.beginPath();x.arc(...hd,.135*B.head*k,0,TAU);x.fill();
 }
 const figWatch=new IntersectionObserver(L=>{for(const e of L)e.isIntersecting?figSeen.add(e.target):figSeen.delete(e.target);figWake()},{root:null});
 function figWake(){if(!figLoop&&figSeen.size&&!figStill.matches)figLoop=requestAnimationFrame(figTick)}
