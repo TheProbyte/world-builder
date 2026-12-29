@@ -27,6 +27,20 @@ A world is one place. It holds as many **scenes** as you like (up to 40), and ea
 
 The land and trees are shared by all scenes. Everything else belongs to its scene, unless you press **Put in every scene** in the Object tab.
 
+## Walk around
+
+Press **Walk** (W) to stand in the scene at eye height. The bright frame shows exactly what a camera there would see.
+
+- Computer: W A S D to walk, drag to look, Shift to run, Space to jump, Q and E for eye height, scroll for the lens.
+- Phone: left thumb walks, right thumb looks. Tap a spot to go there.
+- **Use for shot** moves the current camera to where you stand, **New shot here** adds one, and **Record my walk** turns your walk into the camera's movement.
+
+Walls, doors, steps, hills and water behave as you would expect. People and animals do not block you.
+
+## 1970s moves and film looks
+
+The Camera tab has **1970s moves**: crash zooms, three quick zooms, a slow searching zoom, whip turns, circle and zoom, and a slow lean. The Scene tab has **Film look**: faded print, gritty street, soft and dreamy, bold horror colour and Super 8, with strength, grain, dust and light leaks. The look appears in the camera view and the MP4. Untick **Show it in the exported video** to keep the video clean and only mention the look in the prompt.
+
 ## Size and measurements
 
 One square is 1 m, or one block. An adult is 2 m tall. The ground and sea run to the horizon, land can be shaped over about 4 x 4 km, and things can stand up to 2 km from the middle. Sizes and distances show while you drag or resize; press **M** to keep them on.
