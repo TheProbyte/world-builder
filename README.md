@@ -37,6 +37,8 @@ Press **Walk** (W) to stand in the scene at eye height. The bright frame shows e
 
 On a phone, **Film shot** records with the phone itself. It starts from where you stand, counts down, then runs for the length of the shot. Turning the phone aims the camera, and real steps, or steps on the spot, move it forward. Change **Each step** to cover more ground in a small room, and use the left thumb to go backwards or sideways. This needs Safari or Chrome with motion allowed: the Claude app does not pass motion to pages.
 
+**Full motion** also follows crouching, leaning and stepping in any direction, using the phone's own augmented reality tracking. It needs Chrome on an Android phone, on https://theprobyte.github.io/world-builder/. In another Android browser, **Full motion** opens the current world and spot in Chrome. **Your movement** makes each real metre count for more, for small rooms.
+
 Walls, doors, steps, hills and water behave as you would expect. People and animals do not block you.
 
 ## 1970s moves and film looks

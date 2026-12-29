@@ -294,7 +294,9 @@ body.walk #frame{box-shadow:0 0 0 1px #fff9,0 0 0 4000px #14181a59}body.walk can
 #walk .low{position:absolute;left:0;right:0;bottom:0;padding:0 12px max(14px,env(safe-area-inset-bottom));display:flex;gap:10px 18px;justify-content:center;align-items:center;flex-wrap:wrap}
 #walk .sts,#walk .go3{display:flex;gap:10px}#walk .st{display:flex;align-items:center;background:var(--panel);border-radius:10px;box-shadow:var(--sh);pointer-events:auto}#walk .st button{width:46px;padding:0;font-size:22px;background:none;box-shadow:none;touch-action:none}#walk .st span{min-width:76px;text-align:center;font-size:13px;line-height:1.25;color:var(--soft)}#walk .st b{display:block;font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 #walk .pad{position:absolute;left:84px;bottom:190px;width:0;height:0}#walk .pad[hidden]{display:none}#walk .pad::before{content:"";position:absolute;left:-54px;top:-54px;width:108px;height:108px;border-radius:50%;border:2px solid #fff9;background:#14181a4d}#walk .pad i{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:#ffffffd9}#walk .pad:not(.on){opacity:.6}
-#walk .mo{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 56px);right:max(10px,env(safe-area-inset-right));background:var(--panel)}#walk .mo[aria-pressed=true]{background:var(--ink);color:var(--bg)}#dlg ol{padding-left:22px;margin:8px 0 14px;line-height:1.6}
+#walk .mo{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 56px);right:max(10px,env(safe-area-inset-right));background:var(--panel)}#walk .mo[aria-pressed=true]{background:var(--ink);color:var(--bg)}#walk .mo.two{top:calc(max(10px,env(safe-area-inset-top)) + 110px)}#dlg a.go{display:inline-flex;align-items:center;min-height:46px;padding:0 16px;border-radius:var(--r);background:var(--blue);color:var(--blue-ink);font-weight:600;text-decoration:none}
+#view:xr-overlay{background:#000}body.xr #view{position:fixed;inset:0;width:100%;height:100%;border-radius:0}
+#dlg ol{padding-left:22px;margin:8px 0 14px;line-height:1.6}
 body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,body.recording #walk .lv,body.recording #walk .pl{display:none}
 @media(max-width:860px),(max-height:520px){#walk .tip{font-size:13px;padding:6px 10px;max-width:calc(100% - 200px);line-height:1.35}#walk .low{gap:8px;padding-left:8px;padding-right:8px}#walk .sts,#walk .go3{gap:6px}#walk .go3 button{padding:0 11px}#walk .go3 svg{display:none}#walk [data-act=walkFilm] svg{display:block;color:#ff6b5e}}
 @media(max-width:600px){#walk .sts,#walk .go3{width:100%}#walk .st,#walk .go3 button{flex:1}#walk .st span{flex:1;min-width:0}#walk .sts{flex-wrap:wrap}#walk .st{flex:1 1 40%}#walk .tip{left:108px;right:72px;width:auto;max-width:none;transform:none}}
@@ -1552,8 +1554,9 @@ function tags(){
     el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;el.style.setProperty('--c',COLORS[o.color]||'')});
 }
 let lastNow=0;
-function tick(now){
-  requestAnimationFrame(tick);const dt=Math.min(.1,(now-lastNow)/1000);lastNow=now;if(exporting)return;
+let tickAt=0;
+function tick(now,extra){
+  if(extra!==true)requestAnimationFrame(tick);tickAt=performance.now();const dt=clamp((now-lastNow)/1000,0,.1);lastNow=now;if(exporting)return;
   walkTick();if(rec)recTick(dt);brushTick(dt);
   if(playing){t=advance(t+dt*rate);clock();dirty=2}
   if(dirty>0){dirty--;draw()}
@@ -2773,7 +2776,7 @@ function hold(e,fn,done){clearTimeout(rep?.t);const id=e.pointerId,g=rep={id};fn
    Stand in the scene and look through a viewfinder. The bright frame is exactly what a camera put here would see. Walls, doors, stairs and
    hills behave, people do not get in the way. foot.p is where the feet are. */
 let foot=null,walkLast=null;const WR=.28,STEP=.56,walkRay=new THREE.Raycaster(),walkBox=el('div',{id:'walk',hidden:true});view.append(walkBox);
-const EYE=1.8,walkEye=()=>{const g=foot,y=g.p.y+g.eye;return V(g.p.x,offshore(g.p.x,g.p.z)>3?Math.max(y,waveY(g.p.x,g.p.z,t)+.35):y,g.p.z)};
+const EYE=1.8,walkEye=()=>{const g=foot,y=g.p.y+Math.max(.12,g.eye+g.up);return V(g.p.x,offshore(g.p.x,g.p.z)>3?Math.max(y,waveY(g.p.x,g.p.z,t)+.35):y,g.p.z)};
 function wallsNear(p,r){const L=[];for(const o of doc.objs){if(o.hidden||isCam(o)||isP(o)||KINDS[o.kind].fix||['animal','pebbles','bush'].includes(o.kind))continue;const n=nodes.get(o.id),q=n?.root;if(!q)continue;
   const k=[q.position.x,q.position.y,q.position.z,q.rotation.x,q.rotation.y,q.rotation.z,q.scale.x,q.scale.y,q.scale.z].join();if(n.wk!==k){n.wk=k;q.updateMatrixWorld(true);n.wb=new THREE.Box3().setFromObject(q)}
   const b=n.wb;if(p.x>b.min.x-r&&p.x<b.max.x+r&&p.z>b.min.z-r&&p.z<b.max.z+r)L.push(q)}return L}
@@ -2797,7 +2800,7 @@ function walkSpot(p,q){
 function walkStart(at){
   if(foot||rec||exporting||pv)return;if(pathing)endPath(false);if(brush.on)landOff();if(typeof flying!=='undefined'&&flying)flyEnd();setPlay(false);$('add').hidden=true;recBox.hidden=true;document.body.classList.remove('sheet');coachEnd();place(t);
   const back=mode,c=mode==='cam'&&evalCam(liveCam(),t,true),p=c?c.p:vcam.position.clone(),q=c?c.q:vcam.quaternion.clone(),e=new THREE.Euler().setFromQuaternion(q,'YXZ');if(c)setView('free');
-  const g=foot={back,p:V(),yaw:e.y,pitch:0,f:c?clamp(Math.round(c.f),10,200):28,eye:EYE,tall:EYE,vy:0,v:V(),keys:new Set(),look:null,stick:null,to:null,idle:0,roll:0,myaw:0,mpit:0};
+  const g=foot={back,p:V(),yaw:e.y,pitch:0,f:c?clamp(Math.round(c.f),10,200):28,eye:EYE,tall:EYE,vy:0,v:V(),keys:new Set(),look:null,stick:null,to:null,idle:0,roll:0,up:0,myaw:0,mpit:0};
   if(at){Object.assign(g,at,{p:at.p.clone(),eye:at.tall})}
   else{const L=wallsNear(p,1),fl=walkFloor(p.x,p.z,p.y-STEP,L),h=p.y-fl;if(h>.12&&h<3.2&&(c||h<2.6)){g.p.set(p.x,fl,p.z);g.eye=g.tall=h;g.pitch=clamp(e.x,-1.4,1.4)}else{g.p.copy(walkSpot(p,q));g.p.y=walkFloor(g.p.x,g.p.z,300,wallsNear(g.p,1))}}
   g.zf=g.f;if(coarse&&!mo.ok)moAsk();orbit.enabled=false;gizmo.detach();sel=liveCam().id;selKey=null;extra.clear();document.body.classList.add('walk');walkBox.hidden=false;walkUI();resize();touch();document.activeElement?.blur?.();
@@ -2805,11 +2808,11 @@ function walkStart(at){
 function walkEnd(v){const g=foot;if(!g)return;foot=null;moOff();moForget();document.body.classList.remove('walk');walkBox.hidden=true;setPlay(false);orbit.enabled=true;if((v||g.back)==='cam')setView('cam');else restoreFree();tab='camera';resize();touch();refresh()}
 function walkUI(){
   const g=foot;if(!g)return;const st=(k,l,v)=>`<div class="st" data-wk="${k}"><button data-ws="-1" aria-label="${l} down">−</button><span>${l}<b>${v}</b></span><button data-ws="1" aria-label="${l} up">+</button></div>`,n=shotAt(t)+1;
-  walkBox.innerHTML=`<button class="lv" data-act="walkEnd">${I('mClose')}Leave</button><p class="tip">${mo.on?'Turn your phone to look. Walk, or step on the spot, to move.':coarse?'Left thumb walks, right thumb looks. Tap a spot to go there.':'<b>W A S D</b> walk, <b>drag</b> to look, <b>Shift</b> run, <b>Space</b> jump, <b>Q E</b> eye height, <b>scroll</b> lens. Click a spot to go there.'}</p><button class="pl" data-act="walkPlay" aria-label="Play or pause the scene">${I(playing?'pause':'play')}</button>${coarse?`<button class="mo" data-act="walkMotion" aria-pressed="${mo.on}">${I('phone')}${mo.on?'Phone moves camera':'Use phone motion'}</button>`:''}<div class="pad" ${coarse?'':'hidden'}><i></i></div>
-  <div class="low"><div class="sts">${st('tall','Eye height',met(g.tall))}${st('f','Lens',Math.round(g.f)+' mm')}${mo.on?st('step','Each step',met(mo.len)):''}</div><div class="go3"><button class="go" data-act="walkPut">Use for shot ${n}</button><button data-act="walkNew">New shot here</button>${coarse?`<button data-act="walkFilm">${I('mRec')}Film shot ${n}</button>`:`<button data-act="walkRec">${I('mRec')}Record my walk</button>`}</div></div>`;
+  walkBox.innerHTML=`<button class="lv" data-act="walkEnd">${I('mClose')}Leave</button><p class="tip">${x6.on?'Move like a camera operator: step, crouch, lean, turn.':mo.on?'Turn your phone to look. Walk, or step on the spot, to move.':coarse?'Left thumb walks, right thumb looks. Tap a spot to go there.':'<b>W A S D</b> walk, <b>drag</b> to look, <b>Shift</b> run, <b>Space</b> jump, <b>Q E</b> eye height, <b>scroll</b> lens. Click a spot to go there.'}</p><button class="pl" data-act="walkPlay" aria-label="Play or pause the scene">${I(playing?'pause':'play')}</button>${coarse?`<button class="mo" data-act="walkMotion" aria-pressed="${mo.on}">${I('phone')}${mo.on?'Phone moves camera':'Use phone motion'}</button>${mo.on||x6.can?'':'<button class="mo two" data-act="walkFull">Full motion</button>'}`:''}<div class="pad" ${coarse?'':'hidden'}><i></i></div>
+  <div class="low"><div class="sts">${st('tall','Eye height',met(g.tall))}${st('f','Lens',Math.round(g.f)+' mm')}${mo.on?x6.on?st('room','Your movement',roomSays()):st('step','Each step',met(mo.len)):''}</div><div class="go3"><button class="go" data-act="walkPut">Use for shot ${n}</button><button data-act="walkNew">New shot here</button>${coarse?`<button data-act="walkFilm">${I('mRec')}Film shot ${n}</button>`:`<button data-act="walkRec">${I('mRec')}Record my walk</button>`}</div></div>`;
 }
-function walkSays(){const g=foot;for(const[k,v]of[['tall',met(g.tall)],['f',Math.round(g.f)+' mm'],['step',met(mo.len)]]){const b=walkBox.querySelector(`[data-wk=${k}] b`);if(b&&b.textContent!==v)b.textContent=v}const i=I(playing?'pause':'play'),b=walkBox.querySelector('.pl');if(b&&b._i!==i){b.innerHTML=i;b._i=i}const n=`Use for shot ${shotAt(t)+1}`,u=walkBox.querySelector('[data-act=walkPut]');if(u&&u.textContent!==n){u.textContent=n;const f=walkBox.querySelector('[data-act=walkFilm]');if(f)f.lastChild.textContent=`Film shot ${shotAt(t)+1}`}}
-const walkSet=(k,n)=>{const g=foot;if(k==='step'){mo.len=clamp(Math.round(mo.len*(n>0?1.2:1/1.2)*20)/20,.3,6);try{localStorage.setItem('blockout-step',mo.len)}catch{}}else if(k==='f')g.f=clamp(n>0?Math.floor(g.f*1.12+1):Math.ceil(g.f/1.12-1),10,200);else g.tall=clamp(Math.round((g.tall+n*.1)*10)/10,.2,6);wake()};
+function walkSays(){const g=foot;for(const[k,v]of[['tall',met(g.tall)],['f',Math.round(g.f)+' mm'],['step',met(mo.len)],['room',roomSays()]]){const b=walkBox.querySelector(`[data-wk=${k}] b`);if(b&&b.textContent!==v)b.textContent=v}const i=I(playing?'pause':'play'),b=walkBox.querySelector('.pl');if(b&&b._i!==i){b.innerHTML=i;b._i=i}const n=`Use for shot ${shotAt(t)+1}`,u=walkBox.querySelector('[data-act=walkPut]');if(u&&u.textContent!==n){u.textContent=n;const f=walkBox.querySelector('[data-act=walkFilm]');if(f)f.lastChild.textContent=`Film shot ${shotAt(t)+1}`}}
+const walkSet=(k,n)=>{const g=foot;if(k==='room'){const S=[1,1.5,2,3,5,10],i=S.indexOf(x6.mul);x6.mul=S[clamp((i<0?0:i)+n,0,S.length-1)];try{localStorage.setItem('blockout-room',x6.mul)}catch{}}else if(k==='step'){mo.len=clamp(Math.round(mo.len*(n>0?1.2:1/1.2)*20)/20,.3,6);try{localStorage.setItem('blockout-step',mo.len)}catch{}}else if(k==='f')g.f=clamp(n>0?Math.floor(g.f*1.12+1):Math.ceil(g.f/1.12-1),10,200);else g.tall=clamp(Math.round((g.tall+n*.1)*10)/10,.2,6);wake()};
 function walkTick(){ // keeps the same pace however slowly the picture is drawn
   if(!foot)return;const now=performance.now();let dt=clamp((now-(foot.at0??now))/1000,0,.35);foot.at0=now;while(dt>1e-4){const s=Math.min(dt,.04);walkStep(s);dt-=s}walkSays();
 }
@@ -2863,19 +2866,22 @@ addEventListener('contextmenu',e=>{if(foot){e.preventDefault();e.stopImmediatePr
 const mo={on:false,q:null,yaw:0,pitch:0,roll:0,base:null,pm:undefined,ok:false,len:.7,n:0,last:-9,gap:.8,armed:true,g0:null,f0:0,at:0},FILMAT='blockout-film';
 try{mo.len=clamp(+localStorage.getItem('blockout-step')||.7,.3,6)}catch{}
 const moE=new THREE.Euler(),moQ=new THREE.Quaternion(),moX=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),moZ=new THREE.Quaternion(),Z1=new THREE.Vector3(0,0,1);
+function moPoint(e,up){ // aim and lean from a turn of the phone
+  mo.pitch=e.x;mo.yaw=e.y;const g=foot;if(mo.base===null||mo.up!==up){mo.base=Math.round(e.z/(TAU/4))*TAU/4;mo.up=up}mo.roll=near(e.z-mo.base,0);
+  if(!mo.q){mo.q=true;if(g){g.myaw=g.yaw-mo.yaw;g.mpit=0}}wake();
+}
 function moTurn(e){ // the way the back of the phone points, whichever way up it is held
   if(e.beta==null||e.gamma==null)return;const up=(globalThis.screen?.orientation?.angle??globalThis.orientation??0)*DEG;
   moQ.setFromEuler(moE.set(e.beta*DEG,(e.alpha||0)*DEG,-e.gamma*DEG,'YXZ')).multiply(moX).multiply(moZ.setFromAxisAngle(Z1,-up));moE.setFromQuaternion(moQ,'YXZ');
-  mo.pitch=moE.x;mo.yaw=moE.y;const g=foot;if(mo.base===null||mo.up!==up){mo.base=Math.round(moE.z/(TAU/4))*TAU/4;mo.up=up}mo.roll=near(moE.z-mo.base,0);
-  if(!mo.q){mo.q=true;if(g){g.myaw=g.yaw-mo.yaw;g.mpit=0}}wake();
+  moPoint(moE,up);
 }
 function moShake(e){
   let a=e.accelerationIncludingGravity;if(a?.x==null)a=e.acceleration;if(a?.x==null)return;const now=(e.timeStamp||performance.now())/1000,m=Math.hypot(a.x,a.y,a.z);if(mo.g0===null||now-mo.at>1){mo.g0=mo.f0=m;mo.at=now;return}
   const dt=clamp(now-mo.at,.001,.1);mo.at=now;mo.g0=lerp(mo.g0,m,1-Math.exp(-dt*1.2));mo.f0=lerp(mo.f0,m,1-Math.exp(-dt*28));const h=mo.f0-mo.g0,since=now-mo.last,going=since<1.2;
   if(h<.1)mo.armed=true;if(!mo.armed||since<.28||h<(going?.4:.72))return;mo.armed=false;mo.n=going?mo.n+1:1;mo.gap=going?clamp(since,.3,1):.8;mo.last=now;mo.seen=performance.now()/1000;wake();
 }
-const moPace=()=>{if(!mo.on||!mo.n||rec&&!rec.run)return 0;const d=performance.now()/1000-(mo.seen??-9);return d<(mo.n>1?mo.gap*1.3:.4)?mo.len/mo.gap:0}; // one jolt alone barely moves, a second one is walking
-const moOff=()=>{removeEventListener('deviceorientation',moTurn);removeEventListener('devicemotion',moShake);mo.on=false;mo.q=null;mo.base=null;mo.n=0;mo.g0=null;if(foot)foot.roll=0};
+const moPace=()=>{if(!mo.on||x6.on||!mo.n||rec&&!rec.run)return 0;const d=performance.now()/1000-(mo.seen??-9);return d<(mo.n>1?mo.gap*1.3:.4)?mo.len/mo.gap:0}; // one jolt alone barely moves, a second one is walking
+const moOff=()=>{removeEventListener('deviceorientation',moTurn);removeEventListener('devicemotion',moShake);mo.on=false;mo.q=null;mo.base=null;mo.n=0;mo.g0=null;if(foot){foot.roll=0;foot.eye+=foot.up;foot.tall=clamp(foot.tall+foot.up,.2,6);foot.up=0}if(x6.ses)x6Off()};
 const moForget=()=>{try{sessionStorage.removeItem(FILMAT)}catch{}};
 const moState=async()=>{try{const s=await mo.pm?.state?.('motion');return String(s?.state??s??'')}catch{return''}};
 async function moAsk(){if(mo.pm!==undefined||!globalThis.claude?.use)return;const late=new Promise(r=>setTimeout(r,5000,null));try{mo.pm=await Promise.race([claude.use('permissions'),late])}catch{mo.pm=null}mo.st=await moState()}
@@ -2883,7 +2889,8 @@ async function moAsk(){if(mo.pm!==undefined||!globalThis.claude?.use)return;cons
 const moMay=()=>{try{const p=document.permissionsPolicy||document.featurePolicy;return p?.allowsFeature?p.allowsFeature('accelerometer')&&p.allowsFeature('gyroscope'):null}catch{return null}};
 /* 'on', 'no' (refused), 'none' (this place has no motion) or 'tap' (iPhones want a fresh tap) */
 async function moOn(){
-  mo.why='';  if(mo.on)return'on';if(!globalThis.DeviceOrientationEvent){mo.why='this browser has no motion sensors for pages';return'none'}let waited=false;
+  mo.why='';  if(mo.on&&(!x6.ses||x6.seen>=8))return'on';
+  if(x6.can&&!x6.off&&foot){mo.on=true;mo.q=null;mo.base=null;try{await x6On();return foot?'on':'none'}catch(e){moOff();if(!foot)return'none';x6.off=true;mo.why='';console.info('Full motion:',e?.message||e);toast('Full motion did not start, so steps are used instead')}}if(!globalThis.DeviceOrientationEvent){mo.why='this browser has no motion sensors for pages';return'none'}let waited=false;
   if(!mo.ok&&globalThis.claude?.use&&mo.st!=='granted'&&moMay()!==true){
     waited=true;if(!mo.pm)mo.pm=undefined;await moAsk();if(mo.st==='unavailable'){mo.why='claude.ai says motion is unavailable here';return'none'}
     if(mo.pm?.request&&mo.st!=='granted'){const g=foot;try{if(g)sessionStorage.setItem(FILMAT,JSON.stringify({at:Date.now(),t,p:g.p.toArray(),yaw:g.yaw,tall:g.tall,f:g.f}))}catch{}
@@ -2904,8 +2911,53 @@ async function moTry(film){
   else{const app=!!globalThis.claude?.use;h('Phone motion is not reaching this page',`<p>Reason: ${esc(mo.why||'unknown')}.</p>${app?'<p>The Claude app and some browsers built on Android WebView are not given motion by claude.ai. Chrome or Safari should be. Save this world first, open this page there, then pick the world in Worlds.</p>':''}<div class="row">${thumbs}<button data-act="closeDlg">Close</button></div>`)}
 }
 Object.assign(ACT,{walkFilm:()=>moTry(true),walkMotion:()=>{if(mo.on){moOff();walkUI();wake()}else moTry(false)},filmGo:()=>{$('dlg').close();moTry(true)},moGo:()=>{$('dlg').close();moTry(false)},filmThumbs:()=>{$('dlg').close();walkRec()}});
-function filmBack(){ // allowing motion reloads the page: stand where the person stood
-  let d=null;try{d=JSON.parse(sessionStorage.getItem(FILMAT));sessionStorage.removeItem(FILMAT)}catch{}if(!d||!(Date.now()-d.at<18e4)||![...d.p||[],d.yaw,d.tall,d.f,d.t].every(Number.isFinite)||d.p.length!==3)return;
+/* --- full motion: where the browser has augmented reality (Chrome on most Android phones), the phone's camera follows its place in the room,
+   so crouching, leaning and stepping any way all count. The session is only used to ask where the phone is: the picture stays the page's own,
+   shown over the camera image. --- */
+const roomSays=()=>x6.mul===1?'Real size':x6.mul+' times real';
+const x6={can:undefined,on:false,ses:null,ref:null,last:null,lost:true,seen:0,mul:1,off:false},HOME='https://theprobyte.github.io/world-builder/';
+try{x6.mul=clamp(+localStorage.getItem('blockout-room')||1,1,10)}catch{}
+async function x6Can(){if(x6.can===undefined)try{x6.can=!!await navigator.xr?.isSessionSupported('immersive-ar')}catch{x6.can=false}return x6.can}
+if(coarse)x6Can();
+async function x6On(){ // must be called straight from a tap
+  const ses=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:['local-floor'],domOverlay:{root:view}});
+  Object.assign(x6,{ses,on:true,last:null,lost:true,seen:0});document.body.classList.add('xr');ses.addEventListener('end',()=>{if(x6.ses===ses)x6Ended()});
+  try{
+    const c=document.createElement('canvas');c.width=c.height=4;const gl=c.getContext('webgl',{xrCompatible:true,alpha:true});await gl.makeXRCompatible?.().catch(()=>{});const layer=new XRWebGLLayer(ses,gl,{antialias:false,depth:false,framebufferScaleFactor:.1});
+    ses.updateRenderState({baseLayer:layer});x6.ref=await ses.requestReferenceSpace('local');x6.up=0;setTimeout(resize,200);
+    const go=(now,fr)=>{if(x6.ses!==ses)return;ses.requestAnimationFrame(go);gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);x6Pose(fr);if(performance.now()-tickAt>45)tick(performance.now(),true)}; // some phones pause the page's own frames
+    ses.requestAnimationFrame(go);
+    for(let i=0;i<240&&x6.on&&x6.seen<8;i++){if(i===24)toast('Move the phone slowly so it can find the room');await new Promise(r=>setTimeout(r,50))}
+    if(!x6.on)throw Error('closed');if(x6.seen<8)throw Error('the phone could not find its place in the room');
+  }catch(e){x6Off();throw e}
+}
+function x6Pose(fr){
+  const q=fr.getViewerPose(x6.ref),g=foot,T=q?.transform;x6.lost=!T||!!q.emulatedPosition;if(!T){x6.last=null;return}
+  const o=T.orientation,p=T.position;moE.setFromQuaternion(moQ.set(o.x,o.y,o.z,o.w),'YXZ');moPoint(moE,0);if(x6.lost){x6.last=null;return}x6.seen++;
+  const l=x6.last;x6.last={x:p.x,y:p.y,z:p.z};if(!l||!g||!mo.on)return;const dx=p.x-l.x,dy=p.y-l.y,dz=p.z-l.z;if(Math.hypot(dx,dy,dz)>.45)return; // the phone found itself again somewhere else
+  const a=g.myaw,c=Math.cos(a),n=Math.sin(a),d=V((dx*c+dz*n)*x6.mul,0,(-dx*n+dz*c)*x6.mul);
+  if(d.lengthSq()>1e-10){g.to=null;const L=wallsNear(g.p,1.2+d.length());for(let k=Math.ceil(d.length()/.15),i=0,e=d.clone().divideScalar(k||1);i<k;i++)walkMove(g.p,e.clone(),L,Math.max(.4,g.eye+g.up))}
+  g.up=clamp(g.up+dy,.15-g.tall,4);wake();
+}
+function x6Ended(){x6.ses=null;x6.on=false;x6.last=null;document.body.classList.remove('xr');setTimeout(resize,60);setTimeout(resize,400);if(rec?.phone)recStop(rec.run);if(foot&&mo.on){moOff();walkUI()}}
+function x6Off(){const q=x6.ses;x6.ses=null;x6.on=false;x6.last=null;document.body.classList.remove('xr');setTimeout(resize,60);setTimeout(resize,400);q?.end().catch(()=>{})}
+/* a world small enough for a link: how it travels to a browser that has full motion */
+const b64=u=>{let q='';for(let i=0;i<u.length;i+=8192)q+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(q).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const pipe=async(d,z)=>new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(z)).arrayBuffer());
+async function linkOut(){const g=foot;return b64(await pipe(JSON.stringify({d:doc,...(g&&{f:{at:0,t,p:g.p.toArray(),yaw:g.yaw,tall:g.tall,f:g.f}})}),new CompressionStream('deflate-raw')))}
+async function linkIn(){ // #w=... holds a world, and where its walker stood
+  const m=/^#w=([\w-]{20,1500000})/.exec(globalThis.location?.hash||'');if(!m)return false;try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+  try{const q=JSON.parse(new TextDecoder().decode(await pipe(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),new DecompressionStream('deflate-raw')))),d=clean(q.d);if(!d)throw 0;coachEnd();swap(d);if(q.f)filmBack({...q.f,at:Date.now()});return true}catch{toast('That link did not hold a world');return false}
+}
+async function x6Ask(){
+  const droid=/Android/.test(navigator.userAgent),home=location.origin+'/'===new URL(HOME).origin+'/';let to='';
+  if(droid)try{to=HOME+'#w='+await linkOut();if(home)to=to.replace(/^https:/,'intent:')+'#Intent;scheme=https;package=com.android.chrome;end'}catch{}
+  dialog(`<h2>Full motion</h2><p>The camera follows you as you crouch, lean in and step any way. It uses the phone’s camera to see how you move, so it needs a lit room and some space.</p><p>${!droid?'This needs Chrome on an Android phone. iPhones do not offer it to web pages yet. Here you can still film by turning the phone and taking steps.':home?'This browser does not have it, but Chrome on this phone should. This world and the spot where you stand go along.':'It works on Blockout studio’s own page. This world and the spot where you stand go along.'}</p><div class="row">${to?`<a class="go" id="x6go" ${home?'':'target="_blank" rel="noopener"'}>${home?'Open in Chrome':'Open the full page'}</a>`:''}<button data-act="closeDlg">Close</button></div>`);const a=$('x6go');if(a)a.href=to;
+}
+Object.assign(ACT,{walkFull:()=>x6Ask()});
+
+function filmBack(q){ // allowing motion reloads the page: stand where the person stood
+  let d=q||null;if(!d)try{d=JSON.parse(sessionStorage.getItem(FILMAT));sessionStorage.removeItem(FILMAT)}catch{}if(!d||!(Date.now()-d.at<18e4)||![...d.p||[],d.yaw,d.tall,d.f,d.t].every(Number.isFinite)||d.p.length!==3)return;
   seek(clamp(d.t,0,doc.dur));walkStart({p:V(...d.p),yaw:d.yaw,pitch:0,tall:clamp(d.tall,.2,6),f:clamp(d.f,10,200)});toast('Tap Film when you are ready to move');
 }
 
@@ -2964,7 +3016,7 @@ function recTick(dt){ // called once a frame while recording
     o.keys=[...g.kept,...g.live.filter(x=>x.t<t-1e-3),k];o.ease='steady';if(c)o.face=true;
     rev++;if((g.f=(g.f||0)+1)%6)trailRev=rev+sel*1e7;
   }
-  if(g.phone){const s=`Filming, ${Math.max(0,Math.ceil(g.end-t-.05))} s left`,e=recBox.querySelector('.say span');if(e&&e.textContent!==s)e.textContent=s}
+  if(g.phone){const s=`${x6.on&&x6.lost?'Point at something with detail':'Filming'}, ${Math.max(0,Math.ceil(g.end-t-.05))} s left`,e=recBox.querySelector('.say span');if(e&&e.textContent!==s)e.textContent=s}
   recBox.style.setProperty('--u',(t-g.t0)/(g.end-g.t0));clock();if(g.over||t>=g.end-2e-3)recStop(true);
 }
 function recCam(o,dt){ // the camera eases after the finger, which irons out the wobble
@@ -3146,7 +3198,7 @@ Object.assign(ACT,{
   /* on a phone this is the same thing as the Look button under the picture */
   lookAround:(wide=>b=>{if(!mob())return wide(b);camDrag=camDrag==='look'?'orbit':'look';if(mode!=='cam')ACT.view({dataset:{v:'cam'}});stripDraw();refresh();toast(CAMDRAG[camDrag][2])})(ACT.lookAround),
   run:b=>{const[a,v]=b.dataset.v.split('|');$('dlg').close();ACT[a]?.({dataset:{v}})},
-  help:()=>{if(!mob())return wideHelp();const row=(i,a,b)=>`<dt>${I(i)}</dt><dd><b>${a}</b><br>${b}</dd>`;upSheet(`<div class="qhead"><h2>How to use it</h2></div><dl class="keys help">${row('cam','Turn the camera','Tap Camera at the top. Orbit circles your subject, Look aims in place, Slide shifts, Zoom changes the lens, Lean tilts.')}${row('walk','Walk around','Tap Walk to stand in the scene. Left thumb walks, right thumb looks, then put the camera where you are.')}${row('phone','Film with your phone','In Walk, tap Film. Turn your phone to aim and take real steps to move, until the shot ends. Needs Safari or Chrome, not the Claude app.')}${row('mRec','Make someone move','Tap a person, tap Record, then drag them around.')}${row('path','Walk along a line','Tap a person, tap Walk path, then tap spots on the ground.')}${row('rot','Turn, raise, resize','Pick the tool, then drag the ruler or tap plus and minus.')}${row('focus','Look around','Drag an empty spot. Pinch to zoom, two fingers to slide.')}${row('key','Change timing','Swipe the timeline. Tap a diamond, then drag it.')}${row('grid','Scenes','Tap the squares at the top left. Every scene is in the same world.')}${row('land','Hills and trees','With nothing selected, tap Land. One finger paints, two move the view.')}${row('group','Your own objects','Tap More, Select several, tap the pieces, then Save object.')}${row('cut','Shots','Drag the white handle to move a cut, the orange one to change the length.')}</dl><div class="row"><button class="go" data-act="closeDlg">Got it</button><button data-act="run" data-v="coach|">Show me</button></div>`)},
+  help:()=>{if(!mob())return wideHelp();const row=(i,a,b)=>`<dt>${I(i)}</dt><dd><b>${a}</b><br>${b}</dd>`;upSheet(`<div class="qhead"><h2>How to use it</h2></div><dl class="keys help">${row('cam','Turn the camera','Tap Camera at the top. Orbit circles your subject, Look aims in place, Slide shifts, Zoom changes the lens, Lean tilts.')}${row('walk','Walk around','Tap Walk to stand in the scene. Left thumb walks, right thumb looks, then put the camera where you are.')}${row('phone','Film with your phone','In Walk, tap Film. Turn your phone to aim and take real steps to move, until the shot ends. With Chrome on Android, Full motion also follows crouching and leaning. Not in the Claude app.')}${row('mRec','Make someone move','Tap a person, tap Record, then drag them around.')}${row('path','Walk along a line','Tap a person, tap Walk path, then tap spots on the ground.')}${row('rot','Turn, raise, resize','Pick the tool, then drag the ruler or tap plus and minus.')}${row('focus','Look around','Drag an empty spot. Pinch to zoom, two fingers to slide.')}${row('key','Change timing','Swipe the timeline. Tap a diamond, then drag it.')}${row('grid','Scenes','Tap the squares at the top left. Every scene is in the same world.')}${row('land','Hills and trees','With nothing selected, tap Land. One finger paints, two move the view.')}${row('group','Your own objects','Tap More, Select several, tap the pieces, then Save object.')}${row('cut','Shots','Drag the white handle to move a cut, the orange one to change the length.')}</dl><div class="row"><button class="go" data-act="closeDlg">Got it</button><button data-act="run" data-v="coach|">Show me</button></div>`)},
   more:()=>moreSheet(),record:()=>recStart(),recDone:()=>recStop(true),recCancel:()=>recStop(false),recKeep:()=>{recBox.hidden=true;setPlay(false);tip('keys','The diamonds on the timeline are your recording. Tap one, then drag it to change the timing.')},
   recAgain:()=>{const r=recLast;recBox.hidden=true;setPlay(false);if(!r)return;if(hi===r.at)step(-1);if(r.walk){seek(r.t);walkStart(walkLast);if(r.phone)moTry(true);else walkRec();return}recStart(r.id,r.t)},
   preview:()=>pvOpen(),pvClose:()=>pvClose(),setLight:b=>{doc.light=b.dataset.v;lightUp();commit()},
@@ -3228,7 +3280,7 @@ syncStart();
 /* ---------- start ---------- */
 function start(hot){
   let d=null;try{d=clean(JSON.parse(hot?.s||localStorage.getItem(LS)||'null'))}catch{}
-  load(d||TEMPLATES.street[1]());$('boot').remove();resize();requestAnimationFrame(tick);firstRun();filmBack();
+  load(d||TEMPLATES.street[1]());$('boot').remove();resize();requestAnimationFrame(tick);firstRun();linkIn().then(y=>{if(!y)filmBack()});addEventListener('hashchange',()=>{if(!foot&&!rec)linkIn()});
 }
 const hot=globalThis.claude?.hot;hot?.snapshot?.(()=>({s:JSON.stringify(doc)}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
