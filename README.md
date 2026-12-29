@@ -61,4 +61,4 @@ Syncing needs the artifact's `db` and `user` capabilities. Each world is one doc
 
 ## Adding a built-in world
 
-Add an entry to `SCENES` in `index.html`. It appears in the gallery under "Made for you". `coast` is the worked example: it places objects from pixel positions measured in a photo. `coastworld` builds four scenes on top of it.
+Add an entry to `SCENES` in `index.html`. It appears in the gallery under "Made for you". `coast` is the worked example: it places objects from pixel positions measured in a photo. `coastworld` builds four scenes on top of it. `village` is the largest: ten houses and a church built from boxes as movable objects, placed from a camera solved against an annotated frame, with eight scenes from the boat to the second house.
