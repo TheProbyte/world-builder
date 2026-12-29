@@ -163,10 +163,8 @@ body.exporting #view canvas{object-fit:contain;background:#111;z-index:6}
 #tlw{flex:1;position:relative;min-height:0;display:flex}
 #phm{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--orange);pointer-events:none;z-index:4}#phm::before{content:"";position:absolute;left:-6px;top:0;border:7px solid transparent;border-top:9px solid var(--orange)}
 #tbub{position:absolute;top:-34px;transform:translateX(-50%);background:var(--orange);color:#1d1e20;font-weight:600;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:6px;pointer-events:none;z-index:8;white-space:nowrap}
-#dock{align-items:stretch}#dock>.fix{border-right:1px solid var(--line);padding:4px}#dock>.more{display:flex;gap:2px;overflow-x:auto;padding:4px 6px;scrollbar-width:none;overscroll-behavior:contain;flex:1}
-#dock button{flex-direction:column;gap:2px;min-width:62px;height:54px;padding:0 7px;font-size:13px;background:none;flex:none}#dock button.on{background:var(--raise);color:#9cc2ff}#dock .fix button{background:var(--blue)}#dock .fix button.back{background:var(--raise)}#dock svg.i{width:22px;height:22px}
-#dock button{font-weight:500;color:var(--soft)}#dock button.on{background:var(--raise);color:var(--ink)}#dock .fix button{color:var(--blue-ink)}#dock .fix button.back{color:var(--ink)}#tbub{color:var(--orange-ink);font:600 15px/22px var(--num);font-variant-numeric:tabular-nums}
-button,.seg,#panel,#dock{touch-action:manipulation}#dock>.more,#dock>.more button{touch-action:pan-x}
+#tbub{color:var(--orange-ink);font:600 15px/22px var(--num);font-variant-numeric:tabular-nums}
+button,.seg,#panel,#dock{touch-action:manipulation}
 @media(pointer:coarse){:root{--t:44px}}
 @media(max-width:1080px){header .txt,#scname{display:none}}
 @media(pointer:coarse){#bthirds{width:44px;min-height:44px}#camtag{max-width:calc(100% - 68px)}.sw button,#panel label.ck{min-height:44px}input[type=range]{height:44px}input[type=range]::-webkit-slider-thumb{width:24px;height:24px}}
@@ -175,22 +173,16 @@ button,.seg,#panel,#dock{touch-action:manipulation}#dock>.more,#dock>.more butto
 /* phones: a fixed centre playhead with the timeline swiped underneath it, and a dock that follows the selection */
 @media(max-width:860px),(max-height:520px){
  :root{--t:44px}
- body{height:100dvh;overscroll-behavior:none;grid-template:48px minmax(0,1fr) auto auto/minmax(0,1fr);grid-template-areas:"top" "view" "time" "dock"}
- body.sheet{grid-template-rows:48px minmax(0,1fr) auto min(46dvh,430px);grid-template-areas:"top" "view" "time" "side"}
  header h1,.wide,#rail,#hint,#bstart,#bpath,#bcut,#bdel,#bar>label,claude-share{display:none!important}.only-s{display:inline-flex}
- header{gap:2px;padding:0 5px}header button{padding:0 9px}header>.bare{width:40px;padding:0}.seg button{padding:0 9px}
- #dock{grid-area:dock;display:flex;background:var(--panel);border-top:1px solid var(--line)}
- #side{display:none;border:0;border-top:1px solid var(--line)}
- body.sheet #side{display:flex}body.sheet #dock,body.sheet #tlw{display:none}
+ .seg button{padding:0 9px}
  #tabs button{font-size:14px}#tabs .go{flex:none;padding:0 14px;margin:0 2px 4px;min-height:38px;border-radius:6px;background:var(--blue);color:#fff;align-self:center}
- #time{height:auto;min-height:0}#tlw{flex:none;height:clamp(116px,23dvh,196px)}
  #bar{gap:4px;padding:3px 6px;overflow:hidden}#bar button{width:46px;padding:0}#bar #clock{width:auto;padding:0 6px}#bar #sp{flex:1}
  #tl{touch-action:pan-x pan-y;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:10px}#tl::-webkit-scrollbar{display:none}
  #ph{display:none}#phm{display:block}
- #toast{bottom:auto;top:10px}.gal{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}#pathmsg{font-size:14px;line-height:1.3}
+ .gal{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}#pathmsg{font-size:14px;line-height:1.3}
  .tr{display:flex;width:max-content;height:44px}.tr.two{height:56px}.tr.ruler{height:26px}
- .tr>b{position:sticky;left:0;z-index:2;width:44px;flex:none;justify-content:center;padding:0;border-right:1px solid var(--line)}.tr>b .ln{display:none}.tr>b .dot{width:18px;height:18px}
- .tk{flex:none;margin:0 var(--half) 0 calc(var(--half) - 44px);touch-action:pan-x pan-y;background:#303236}
+ .tr>b{position:sticky;left:0;z-index:2;width:84px;flex:none;padding:0 6px 0 10px;gap:6px;border-right:1px solid var(--line)}.tr>b .ln{overflow:hidden;text-overflow:ellipsis}.tr>b .dot{width:12px;height:12px}
+ .tk{flex:none;margin:0 var(--half) 0 calc(var(--half) - 84px);touch-action:pan-x pan-y;background:#303236}
  .ruler .tk{background:none}
  .shot{font-size:14px;border-radius:6px;top:3px;bottom:3px;padding:0 14px}
  .grip{width:40px;margin-left:-20px;touch-action:none}.grip::after{left:16px;top:9px;bottom:9px;width:8px;border-radius:4px;box-shadow:0 0 0 2px var(--bg)}.grip.end::after{background:var(--orange)}
@@ -199,13 +191,6 @@ button,.seg,#panel,#dock{touch-action:manipulation}#dock>.more,#dock>.more butto
  .actk{top:9px;height:26px;line-height:26px;font-size:14px}.two .actk{top:2px;height:23px;line-height:23px}.actk.on{touch-action:none;z-index:2}.actk::after{content:"";position:absolute;inset:-4px -5px}
  input:not([type=range]):not([type=checkbox]),select,textarea{font-size:16px}
  #panel{overscroll-behavior:contain}.key,.actk,.shot{cursor:pointer}
-}
-@media(max-width:374px){header>.bare{width:34px}.seg button{padding:0 7px}header .go{padding:0 9px}#bar button{width:38px}#bar{gap:2px}}
-/* phone on its side: picture left, controls right */
-@media(max-height:520px) and (orientation:landscape){
- body{grid-template:44px minmax(0,1fr) auto/minmax(0,1fr) minmax(300px,43%);grid-template-areas:"top top" "view time" "view dock"}
- body.sheet{grid-template:44px auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,43%);grid-template-areas:"top top" "view time" "view side"}
- #time{border-left:1px solid var(--line)}#tlw{height:auto;flex:1 1 0;min-height:0}#dock,#side{border-left:1px solid var(--line)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -266,7 +251,7 @@ svg.art{background:#aebfcd;border-radius:0}
 @media(prefers-reduced-motion:reduce){.art g{animation:none}}
 #pv{display:none;position:fixed;inset:0;z-index:30;touch-action:none}
 body.pv{grid-template:minmax(0,1fr)/minmax(0,1fr)!important;grid-template-areas:"view"!important;background:#000}
-body.pv>header,body.pv>nav,body.pv>aside,body.pv>section,body.pv>#strip,body.pv #tags,body.pv #frame,body.pv #pip,body.pv #toast,body.pv .fab,body.pv #camcap,body.pv #add,body.pv #coach{display:none!important}
+body.pv>header,body.pv>nav,body.pv>aside,body.pv>section,body.pv>#deck,body.pv>#sticks,body.pv #tags,body.pv #frame,body.pv #pip,body.pv #toast,body.pv #camcap,body.pv #add,body.pv #coach{display:none!important}
 body.pv #view{background:#000}body.pv #pv{display:block}
 #pv button{width:52px;height:52px;padding:0;border-radius:50%;background:#1d1e20cc;color:#fff}#pv .x{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left))}
 #pv .low{position:absolute;left:0;right:0;bottom:0;display:flex;gap:14px;align-items:center;padding:12px max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(transparent,#000a);transition:opacity .25s}
@@ -282,11 +267,11 @@ body.pv #view{background:#000}body.pv #pv{display:block}
 #rec .num{position:absolute;left:50%;top:50%;translate:-50% -50%;font-size:120px;font-weight:600;line-height:1;color:#fff;text-shadow:0 4px 30px #000a}
 #rec.run{box-shadow:inset 0 0 0 4px var(--red)}#rec .tm{position:absolute;left:0;bottom:0;height:6px;background:var(--red);width:calc(var(--u,0)*100%)}
 #rec .touch{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border:3px solid #fff;border-radius:50%;background:#fff3;left:0;top:0}
-body.recording>header,body.recording>#rail,body.recording>#side,body.recording>#time,body.recording>#dock{pointer-events:none;opacity:.45}
-body.recording #strip:not(.cam){pointer-events:none;opacity:.45}body.recording .fab,body.recording #toast{display:none!important}
-#view.busy #pip{pointer-events:none}#view.busy .fab,#rec:not([hidden])~.fab{display:none!important}
+body.recording>header,body.recording>#rail,body.recording>#side,body.recording>#time{pointer-events:none;opacity:.45}
+body.recording #toast{display:none!important}
+#view.busy #pip{pointer-events:none}
 body.walk{grid-template:minmax(0,1fr)/minmax(0,1fr)!important;grid-template-areas:"view"!important}
-body.walk>header,body.walk>nav,body.walk>aside,body.walk>section,body.walk>#strip,body.walk #tags,body.walk .fab,body.walk #camcap,body.walk #coach,body.walk #camtag,body.walk #bthirds{display:none!important}
+body.walk>header,body.walk>nav,body.walk>aside,body.walk>section,body.walk>#deck,body.walk>#sticks,body.walk #tags,body.walk #camcap,body.walk #coach,body.walk #camtag,body.walk #bthirds{display:none!important}
 body.walk #frame{box-shadow:0 0 0 1px #fff9,0 0 0 4000px #14181a59}body.walk canvas{touch-action:none;cursor:grab}body.walk #toast{top:auto;bottom:150px;height:auto}
 #walk{position:absolute;inset:0;pointer-events:none;z-index:4;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#walk[hidden]{display:none}#walk button{pointer-events:auto;min-height:46px;box-shadow:var(--sh)}
 #walk .lv{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));background:var(--panel)}#walk .pl{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));width:52px;padding:0;background:var(--panel)}
@@ -300,7 +285,7 @@ body.walk #frame{box-shadow:0 0 0 1px #fff9,0 0 0 4000px #14181a59}body.walk can
 body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,body.recording #walk .lv,body.recording #walk .pl{display:none}
 @media(max-width:860px),(max-height:520px){#walk .tip{font-size:13px;padding:6px 10px;max-width:calc(100% - 200px);line-height:1.35}#walk .low{gap:8px;padding-left:8px;padding-right:8px}#walk .sts,#walk .go3{gap:6px}#walk .go3 button{padding:0 11px}#walk .go3 svg{display:none}#walk [data-act=walkFilm] svg{display:block;color:#ff6b5e}}
 @media(max-width:600px){#walk .sts,#walk .go3{width:100%}#walk .st,#walk .go3 button{flex:1}#walk .st span{flex:1;min-width:0}#walk .sts{flex-wrap:wrap}#walk .st{flex:1 1 40%}#walk .tip{left:108px;right:72px;width:auto;max-width:none;transform:none}}
-#strip,.fab,#camcap,.grab,#coach{display:none}
+#deck,#sticks,.phead,#tacts,#camcap,.grab,#coach{display:none}
 .dial{flex:1;height:48px;position:relative;overflow:hidden;touch-action:none;cursor:ew-resize;border-radius:8px;background:var(--field);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .dial::before{content:"";position:absolute;left:0;right:0;bottom:0;height:15px;background:repeating-linear-gradient(90deg,#8b9098 0 2px,transparent 2px 10px);background-position:calc(50% + var(--x,0px)) 0;-webkit-mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent)}
 .dial::after{content:"";position:absolute;left:50%;bottom:0;width:3px;height:21px;margin-left:-1.5px;border-radius:2px;background:var(--orange)}
@@ -308,34 +293,18 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
 .step{display:grid;grid-template-columns:minmax(0,1fr) 48px 92px 48px;gap:6px;align-items:center;margin:0 0 6px}.step label{margin:0!important;font-size:15px!important;color:var(--ink)!important}
 .step button{padding:0!important;font-size:24px;line-height:1;min-height:46px;touch-action:none}.step input{text-align:center;min-height:46px;font-variant-numeric:tabular-nums;-moz-appearance:textfield}.step input::-webkit-inner-spin-button{display:none}
 @media(max-width:860px),(max-height:520px){
- body.strip{grid-template-rows:48px minmax(0,1fr) auto auto auto;grid-template-areas:"top" "view" "strip" "time" "dock"}
- body.strip #strip{display:block}
- #strip{grid-area:strip;background:var(--panel);border-top:1px solid var(--line);padding:4px 6px;user-select:none;-webkit-user-select:none}
- #strip .modes{display:flex;gap:4px}#strip .modes button{flex:1;flex-direction:column;gap:2px;min-height:50px;height:50px;padding:0;font-size:13px;background:none;border-radius:9px}#strip .modes button.on{background:var(--pick);color:var(--pick-ink)}
  #strip .dl{display:flex;gap:6px;align-items:center;padding:1px 0 4px}#strip .dl button{width:48px;min-height:48px;padding:0;font-size:24px;flex:none;touch-action:none}#strip .dl button.ok{width:auto;padding:0 12px;font-size:14px}#strip .dl:last-child{padding-bottom:1px}
  #strip .chips{display:flex;gap:6px;padding:1px 0 5px}#strip .chips button{flex:1;padding:0 4px;font-size:14px}
- .fab{display:inline-flex;position:absolute;top:8px;z-index:3;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#1d1e20cc;color:#fff}.fab:hover{background:#1d1e20}
- body.sheet .fab{display:none}
- .fab.l{left:8px;background:var(--blue);color:var(--blue-ink)}.fab.r{right:8px}.fab svg.i{width:24px;height:24px}
- #toast{top:64px;font-size:14px;line-height:1.35;text-align:center;width:max-content}#pathbar{z-index:4}
- #camtag{top:auto;bottom:6px}#bthirds{top:auto;bottom:6px}
  #camcap{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:absolute;left:8px;right:8px;bottom:5px;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 4px #000c;pointer-events:none}#camcap[hidden]{display:none}
- /* dock: back and more stay put, the common tools sit between them */
- #dock{padding-bottom:env(safe-area-inset-bottom)}#dock>.fix{padding:4px 2px}#dock>.fix button{min-width:54px;padding:0 5px}#dock>.fix.last{border-right:0;border-left:1px solid var(--line)}#dock .fix.last button{background:none;color:var(--soft)}#dock>.more{gap:0;padding:4px 2px}#dock>.more button{flex:1 0 auto;min-width:64px;padding:0 4px}
- #dock .rec svg.i{color:#ff6d63}
- header>.bare{width:44px}.seg{padding:0 2px}.seg button{min-height:44px;min-width:44px}
  /* sheets */
- body.sheet{grid-template-rows:48px minmax(0,1fr) auto var(--sheet,min(46dvh,430px))}
  .grab{display:block;height:20px;flex:none;position:relative;touch-action:none;cursor:ns-resize;background:var(--bg);border-radius:14px 14px 0 0}.grab::after{content:"";position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#7d828b}
- #side{z-index:6;border-radius:14px 14px 0 0}#tabs{padding-top:0;touch-action:none}
+ #tabs{padding-top:0;touch-action:none}
  #panel .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
  #panel .cards button{flex-direction:column;gap:0;padding:0!important;height:auto;overflow:hidden;border-radius:9px;font-size:13px;border:2px solid transparent}#panel .cards button.on{border-color:var(--pick)}
  #panel .cards .art{width:100%;height:auto;aspect-ratio:16/10;display:block;margin:0}#panel .cards .art+span,#panel .cards .sky+span{padding:6px 2px;white-space:normal;line-height:1.2}
  #panel .sky{display:block;width:100%;aspect-ratio:16/10;position:relative}#panel .sky::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--sun);left:calc(50% - 8px);top:var(--el);box-shadow:0 0 12px 3px var(--sun)}
  #panel .row3.steps{display:block}#panel .row>button{flex:1 0 auto}.help b{color:var(--ink);font-weight:600}.help dt{color:var(--blue)}
  #panel input[type=range]{height:44px}#panel label.ck{min-height:44px}
- #add{position:fixed;inset:auto 0 0 0;width:auto;max-height:min(74dvh,620px);border-radius:16px 16px 0 0;padding:0 12px 18px;z-index:20;overscroll-behavior:contain}#add .grab{position:sticky;top:0;background:var(--panel);z-index:1;margin:0 -12px}
- #add .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}#add .tiles button{height:74px;white-space:normal;line-height:1.15}
  dialog{max-height:calc(100dvh - 24px)}
  dialog.up{margin:auto 0 0;width:100%;max-width:100%;max-height:min(92dvh,760px);border-radius:18px 18px 0 0;padding:0 14px max(16px,env(safe-area-inset-bottom));overscroll-behavior:contain}dialog.up .grab{background:var(--panel);margin:0 -14px;position:sticky;top:0;z-index:2}
  .qcards{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -349,13 +318,8 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
  @keyframes ring{50%{transform:scale(1.07);opacity:.55}}
  @keyframes hand{0%{transform:translateX(-60px) scale(1.25);opacity:0}18%{transform:translateX(-60px);opacity:1}75%{transform:translateX(60px);opacity:1}100%{transform:translateX(60px) scale(1.25);opacity:0}}
 }
-@media(max-width:374px){#redo,#bzoom{display:none!important}.qhead h2{font-size:17px}#bar button{width:44px}header{gap:1px;padding:0 2px}header>.bare{width:44px}.seg button{padding:0 6px}header .go{padding:0 8px}#dock>.fix button{min-width:46px}.qcards{gap:8px}#strip .modes{gap:2px}.step{grid-template-columns:minmax(0,1fr) 46px 78px 46px}}
-@media(max-height:520px) and (orientation:landscape){
- body.strip{grid-template:44px minmax(0,1fr) auto/minmax(0,1fr) minmax(300px,43%);grid-template-areas:"top top" "view time" "strip dock"}
- body.strip #strip:not(.cam){grid-area:strip}
- body.sheet{grid-template:44px auto minmax(0,1fr)/minmax(0,1fr) minmax(300px,43%);grid-template-areas:"top top" "view time" "view side"}
- #strip{border-right:0}.qcards{grid-template-columns:repeat(4,minmax(0,1fr))}#toast{top:10px}
-}
+@media(max-width:374px){.qhead h2{font-size:17px}.qcards{gap:8px}.step{grid-template-columns:minmax(0,1fr) 46px 78px 46px}}
+@media(max-height:520px) and (orientation:landscape){.qcards{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#coach .ring,#coach .hand{animation:none}}
 </style>
 <style id="css-world">
@@ -382,8 +346,8 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
 .sl{margin-top:4px}#panel .last{margin-top:16px}
 #lbar{display:none}
 @media(max-width:860px),(max-height:520px){
- body.landing #dock,body.landing #time,body.landing #strip,body.landing .fab{display:none!important}
- body.landing #lbar{display:block;grid-row:3/-1;grid-column:1;background:var(--panel);border-top:1px solid var(--line);padding:8px 10px max(10px,env(safe-area-inset-bottom));overflow:auto;max-height:46dvh;touch-action:manipulation}
+ body.landing #deck,body.landing #time{display:none!important}
+ body.landing #lbar{display:block;padding:12px 10px max(10px,env(safe-area-inset-bottom));overflow:auto;max-height:46dvh;touch-action:manipulation}
  #lbar h2,#lbar .wide2{display:none}.wide2{display:none}
  #lbar .lt{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px}#lbar .lt button{flex:0 0 74px;height:58px}
  #lbar .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -10px 0;padding:0 10px}#lbar .chips button{flex:none}
@@ -392,14 +356,107 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
  .scs.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc .do button{min-width:44px;padding:0}.scs.list .pic{width:112px}.scs.list .sc{flex-wrap:wrap}.scs.list .do{width:100%;padding-top:0}.sc .do button{flex:none}.scs.list .pic em{display:none}.sc .inf input{font-size:16px}.bhead .seg button{padding:0 9px}
  .bhead input{font-size:18px!important}.ways button{min-height:60px}
 }
-@media(max-height:520px) and (orientation:landscape){body.landing #lbar{grid-row:2/-1;grid-column:2;max-height:none}}
+</style>
+<style id="css-phone">
+#acats{display:none}.pbar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:var(--pop);padding:8px 8px 8px 15px;border-radius:var(--r2);box-shadow:var(--sh);z-index:3}
+/* phones: the picture fills the screen. Everything else floats over it, and only one panel at the bottom is up at a time:
+   #deck      play strip and the main buttons, or the tools for what is selected, or the camera's
+   #time      the timeline, pulled up from the handle on the deck
+   #side      settings, body.sheet
+   #lbar      brushes for the land
+   #sticks sit just above whichever it is. --bot and --rgt, set by covered(), say how much is covered */
+@media(max-width:860px),(max-height:520px){
+ body{display:block;height:100dvh;overscroll-behavior:none;background:#000}
+ #view{position:fixed;inset:0}
+ body>header{position:fixed;left:0;right:0;top:0;z-index:7;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+ body.sheet>header{z-index:5}header>*{pointer-events:auto}header>.gap{pointer-events:none}header>.gap~.gap,#views{display:none}
+ header>button,#camttl{background:#20272aeb;border-radius:22px;padding:0 15px;box-shadow:0 2px 10px #0005;font-weight:600}header>button:hover{background:var(--raise)}
+ #undo,#redo{width:44px;padding:0}#undo:disabled{opacity:1;color:#fff5}#redo:disabled{display:none}
+ #bscenes{padding:0 10px 0 16px;gap:4px;max-width:46vw}#bscenes span{overflow:hidden;text-overflow:ellipsis}#bscenes svg.i{width:18px;height:18px}
+ #bwatch{gap:6px;padding:0 15px 0 11px}
+ header>.go{background:var(--blue)}header>.go:hover{background:var(--blue2)}
+ #camttl{line-height:44px;display:none}#bwatch,#bcamdone{display:none}
+ body.cam #camttl,body.cam #bwatch,body.cam #bcamdone{display:inline-flex}body.cam #bscenes,body.cam #bexport{display:none}
+ body.picking>header,body.picking #deck,body.picking #time,body.recording>header,body.recording #deck,body.recording #time{display:none!important}
+ #toast{top:calc(max(8px,env(safe-area-inset-top)) + 54px);bottom:auto;font-size:14px;line-height:1.35;text-align:center}
+ #pathbar,#placebar{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--pop);border-radius:var(--r2);box-shadow:var(--sh);top:max(8px,env(safe-area-inset-top));width:calc(100% - 20px);max-width:520px;z-index:8;padding:8px 8px 8px 16px}#pathbar>span,#placebar>span{flex:1;font-weight:500;line-height:1.3}
+ #pip span{top:auto;bottom:-29px;right:0}
+
+ body:not(.recording) #rec .say{top:calc(max(8px,env(safe-area-inset-top)) + 54px)}
+ /* the deck */
+ #deck,#time,#side,#lbar{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--panel);border-radius:20px 20px 0 0;box-shadow:0 -4px 24px #0006,inset 0 1px 0 var(--edge)}
+ #deck{display:block;z-index:5;padding:0 max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));user-select:none;-webkit-user-select:none}
+ body.tl:not(.sheet) #deck,body.sheet #deck,body.sheet #time{display:none}
+ .grab{display:block;width:100%;height:20px;min-height:0;flex:none;padding:0;position:relative;touch-action:none;cursor:ns-resize;background:none;border-radius:20px 20px 0 0}.grab:hover,.grab:active{background:none}.grab::before{content:"";position:absolute;inset:-14px 0 0}.grab::after{content:"";position:absolute;left:50%;top:8px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#7d8b8d}
+ #ps{display:flex;align-items:center;gap:12px;height:46px;padding:0 4px}
+ #ps button{width:44px;min-height:44px;padding:0;border-radius:50%;flex:none}#ps button svg{fill:currentColor}
+ #ps output{font:600 15px/1 var(--num);font-variant-numeric:tabular-nums;color:var(--soft);min-width:66px;text-align:right}
+ #ps .scrub{height:44px;user-select:none;-webkit-user-select:none}#ps .scrub::before,#ps .scrub::after{top:19px;background:#49565a}#ps .scrub::after{background:var(--orange)}#ps .scrub b{width:20px;height:20px;margin-left:-10px;background:var(--orange);box-shadow:0 0 0 3px var(--panel)}
+ #ps .scrub i{position:absolute;top:50%;width:9px;height:9px;margin:-5px 0 0 -4.5px;background:var(--pick);transform:rotate(45deg);border-radius:2px;box-shadow:0 0 0 1.5px var(--panel);z-index:1}#ps .scrub i.c{width:3px;height:16px;margin:-8.500px 0 0 -1.5px;transform:none;border-radius:2px;background:var(--soft)}
+ #deck.thing #ps{display:none}#dock{display:flex;gap:4px}
+ #dock button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;height:58px;padding:0 2px;border-radius:14px;background:none;font-size:13px;font-weight:600;color:var(--ink)}#dock button svg.i{width:23px;height:23px}
+ #dock button.on{background:var(--pick);color:var(--pick-ink)}#dock button.go{background:var(--blue);color:var(--blue-ink)}#dock .rec svg.i{color:#ff6d63}#dock [data-act=more] svg.i{stroke-width:3.6}
+ #dhead{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 2px 0 6px}#dhead:empty{display:none}
+ #dhead .nm{flex:1;min-width:0;justify-content:flex-start;gap:9px;padding:0;background:none;font-size:17px;font-weight:600;text-align:left}#dhead .nm>span:last-child{min-width:0}#dhead .nm em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;line-height:1.2}#dhead small{display:block;font-size:13px;font-weight:400;line-height:1.2;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
+ #dhead>button:not(.nm){padding:0 13px;border-radius:22px;flex:none}#dhead .ic{width:44px;padding:0!important}
+ #dhead .shs{position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px;flex:1}#dhead .shs button{border-radius:22px;padding:0 15px;flex:none;font-size:14px}
+ #strip{padding:3px 0 5px}#strip:empty{display:none}
+ #strip .dl{display:flex;gap:6px;align-items:center}#strip .dl button{width:48px;min-height:48px;padding:0;font-size:24px;flex:none;touch-action:none}
+ #strip .chips{display:flex;gap:6px;margin:0 0 6px}#strip .chips button{flex:1;padding:0 4px;font-size:14px}
+ .nud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.nud button{min-height:48px;padding:0 4px;gap:5px;font-size:14px;touch-action:none}.nud svg.i{width:18px;height:18px}
+
+ /* thumb sticks */
+ #sticks{display:flex;position:fixed;left:max(12px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + var(--rgt,0px));bottom:calc(var(--bot,140px) + 12px);z-index:4;justify-content:space-between;align-items:center;gap:8px;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--k:clamp(92px,26vw,108px)}
+ body.sheet #sticks,body.nostick #sticks,body.recording:not(.cam) #sticks,body.exporting #sticks{display:none}
+ .stk{width:var(--k);height:var(--k);border-radius:50%;flex:none;position:relative;pointer-events:auto;touch-action:none;background:#14191b80;box-shadow:inset 0 0 0 2px #fff6,0 2px 14px #0004;cursor:grab}
+ .stk::before{content:"";position:absolute;inset:-10px;border-radius:50%}.stk.on{background:#14191bb3;box-shadow:inset 0 0 0 2px #fffc,0 2px 14px #0004}
+ .stk i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#f2f4eff0;color:#14191b;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:600;box-shadow:0 2px 8px #0006;pointer-events:none}
+ #sticks .mid{display:flex;flex-direction:column;gap:8px;flex:1;max-width:164px;align-items:center}
+ #sticks .ud{display:flex;gap:6px;pointer-events:auto}#sticks .ud button{background:#20272ae0;border-radius:22px;padding:0 11px 0 7px;gap:2px;font-size:14px;touch-action:none;box-shadow:0 2px 10px #0004}#sticks .ud button.on{background:var(--pick);color:var(--pick-ink)}#sticks .ud svg.i{width:18px;height:18px}
+ #sticks .zm{display:none;width:100%;align-items:center;background:#20272ae0;border-radius:22px;pointer-events:auto;box-shadow:0 2px 10px #0004}body.cam #sticks .zm{display:flex}
+ #sticks .zm button{width:44px;padding:0;flex:none;background:none;font-size:22px;touch-action:none}#sticks .dial{height:44px;border-radius:0;background:none}#sticks .dial::before,#sticks .dial::after{display:none}#sticks .dial b{top:5px;font:600 15px/18px var(--num);white-space:nowrap}#sticks .dial small{position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:12px;line-height:14px;color:var(--soft);pointer-events:none}
+
+ /* panels that slide up */
+ #time,#side,#lbar{z-index:6}
+ #time{height:auto;min-height:0;display:none;padding-bottom:max(8px,env(safe-area-inset-bottom))}body.tl #time{display:flex}body.sheet #time{display:none!important}
+ #time,#side,#deck,#add{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}}
+ .phead{display:flex;align-items:center;gap:6px;padding:0 8px 0 16px;flex:none}.phead h2{margin:0!important;flex:1;font-size:18px!important;font-weight:600;color:var(--ink)!important}.phead .x,#btlx{width:44px;padding:0;border-radius:50%;background:var(--raise)}
+ #bar{padding:2px 10px 8px}#bar #play{border-radius:50%;width:44px}#bar #bkey{width:auto;padding:0 13px 0 10px;font-size:14px}#bar #bprev,#bar #bnext{width:44px}
+ .ruler .tk{touch-action:pan-x pan-y}#tlw{flex:none;height:var(--tlh,clamp(112px,24dvh,200px))}
+ #tacts{display:flex;gap:8px;padding:8px 10px 0}#tacts button{flex:1;min-height:46px;padding:0 6px;font-size:14px}
+ #side{display:none;height:var(--sheet,min(52dvh,460px))}body.sheet #side{display:flex}
+ #tabs button{font-size:14px}#tabs .go,.seg button{min-height:44px}#tabs .go{border-radius:22px;color:var(--blue-ink)}
+ #add{position:fixed;inset:auto 0 0 0;width:auto;height:min(72dvh,600px);max-height:none;border-radius:20px 20px 0 0;padding:0 12px 18px;background:var(--panel);z-index:20;overscroll-behavior:contain;touch-action:pan-y}
+ #add .top{position:sticky;top:0;background:var(--panel);z-index:2;margin:0 -12px;padding-bottom:10px}#add .phead p{margin:0;color:var(--soft);font-size:14px;font-weight:400}#add .phead>div{flex:1}
+ #add .cats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 12px 0}#add .cats button{border-radius:22px;padding:0 15px;flex:none;font-size:14px}
+ #add .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#add .tiles button{height:auto;min-height:0;padding:0 0 8px;gap:6px;overflow:hidden;white-space:normal;line-height:1.15;border-radius:14px;background:var(--raise);font-size:14px;font-weight:600}
+ #add .pic,#add .own img{display:grid;place-items:center;width:100%;aspect-ratio:4/3;background:linear-gradient(#6f8494,#9fb0ba 62%,#7f8a86 62%,#8d9691);object-fit:cover;border-radius:0}#add .pic svg.i{width:34px;height:34px}#add .pic img{width:100%;height:100%;object-fit:contain;display:block}
+ #add h2{margin:16px 2px 8px}
+ dialog.up{background:var(--panel)}dialog.up .grab{border-radius:18px 18px 0 0}.mtiles{margin-bottom:4px}dialog.up h3{margin:14px 0 8px}
+}
+/* a phone on its side has little height: the deck becomes one row, and settings come in from the right */
+@media(max-height:520px) and (orientation:landscape){
+ #deck{display:flex;align-items:center;gap:10px;padding-top:12px}#deck .grab{position:absolute;left:0;right:0;top:0;height:14px}#deck .grab::after{top:5px}
+ #ps{flex:1 1 220px}#dock{flex:0 1 370px}#dock button{height:50px}
+ #dhead{flex:0 1 230px;min-width:150px}#dhead .ic{display:none}#strip{flex:1 1 220px;padding:0}#strip .chips{display:none}.nud button svg.i{display:none}
+ .thing #dock{flex:0 1 330px}#deck.cam #dhead{flex:0 1 210px}#deck.cam #dock{flex:0 1 360px}
+ #sticks{--k:108px;align-items:flex-end}#sticks .mid{position:absolute;right:calc(var(--k) + 10px);bottom:0;width:auto;align-items:flex-end}#sticks .ud{flex-direction:column}
+ body.cam #sticks .mid{position:static;flex:none;order:3;display:contents}body.cam #sticks .ud{position:absolute;right:20px;bottom:calc(var(--k) + 10px);gap:6px}body.cam #sticks .zm{position:absolute;left:0;width:152px;bottom:calc(var(--k) + 10px)}
+ body.tl #pip{display:none}#deck.cam #dock{gap:0}
+ #time{flex-direction:row;flex-wrap:wrap;align-items:center;padding-top:12px}#time>.grab{position:absolute;top:0;left:0;right:0;height:14px}#time>.grab::after{top:5px}#time .phead{order:3;padding:0 8px 0 0}#time .phead h2{display:none}#bar{flex:1;order:1;padding:0 8px 4px}#tacts{order:2;padding:0 4px 4px 0}#tacts button{padding:0 12px;min-height:44px}#tlw{order:4;flex:0 0 100%;height:var(--tlh,118px)}
+ #side,#lbar{left:auto;top:0;width:min(46%,420px);height:auto!important;border-radius:20px 0 0 20px;max-height:none!important}#side .grab{height:14px}#side .grab::after{top:5px}
+ #add{inset:0 0 0 auto;width:min(62%,540px);height:auto;border-radius:20px 0 0 20px}#add .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:374px){header>button,#camttl{padding:0 12px}#bscenes{max-width:38vw}#dock button{font-size:12.500px}#sticks .ud button{padding:0 9px 0 6px}#dhead .nm{font-size:16px}#bar #bkey{padding:0 10px 0 7px}#bar{gap:2px}}
+@media(prefers-reduced-motion:reduce){#time,#side,#deck,#add{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <h1><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M2 7V2h5M19 2h5v5M24 19v5h-5M7 24H2v-5" stroke="#eef1ec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6l6 3.2-6 3.3-6-3.3z" fill="#ffd0a0"/><path d="M7 9.9l5.5 3v6.6L7 16.5z" fill="#ffa24d"/><path d="M19 9.9l-5.5 3v6.6l5.5-3z" fill="#c4702a"/></svg>Blockout studio</h1>
   <button class="bare wide" id="scname" data-act="board" title="Scenes in this world"><span></span></button>
-  <button class="bare only-s" data-act="board" id="bscenes" title="Scenes in this world" aria-label="Scenes in this world"></button>
+  <button class="only-s" data-act="board" id="bscenes" title="Scenes in this world"></button>
+  <b class="only-s" id="camttl">Camera</b>
   <button class="bare" id="undo" data-act="undo" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
   <button class="bare" id="redo" data-act="redo" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"></button>
   <span class="gap"></span>
@@ -417,7 +474,9 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
   <button class="bare wide" data-act="scenes" title="Your saved worlds, scenes made for you and starters">Worlds</button>
   <button class="bare wide" data-act="keep" title="Save this world, with all its scenes (Ctrl+S)">Save</button>
   <claude-share></claude-share>
-  <button class="go" data-act="tab" data-v="export">Export</button>
+  <button class="only-s" data-act="preview" id="bwatch" title="Watch the shot full screen"></button>
+  <button class="go only-s" data-act="camDone" id="bcamdone">Done</button>
+  <button class="go" data-act="tab" data-v="export" id="bexport">Export</button>
   <input type="file" id="file" accept=".json,application/json" hidden>
 </header>
 <nav id="rail" aria-label="Tools"></nav>
@@ -432,15 +491,15 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
 </main>
 <aside id="side"><div id="tabs" role="tablist"></div><div id="panel"></div></aside>
 <section id="time" aria-label="Timeline">
+  <div class="phead"><h2>Timeline</h2><button class="bare" data-act="zoom" id="bzoom">Zoom</button><button class="bare" data-act="timeline" id="btlx" aria-label="Close the timeline"></button></div>
   <div id="bar">
     <button data-act="start" aria-label="Back to start" title="Back to start (Home)" id="bstart"></button>
     <button data-act="play" id="play" class="go" aria-label="Play" title="Play or pause (Space)"></button>
     <button class="bare" id="clock" data-act="tab" data-v="scene" title="Time. Press for scene length">0.00 s</button>
     <span id="sp" class="only-s"></span>
-    <button data-act="hop" data-v="-1" id="bprev" class="only-s bare" aria-label="Previous key"></button>
+    <button data-act="hop" data-v="-1" id="bprev" class="only-s bare" aria-label="Previous saved spot"></button>
     <button data-act="key" title="Remember where the selected object is right now (I)" id="bkey" aria-label="Set key"></button>
-    <button data-act="hop" data-v="1" id="bnext" class="only-s bare" aria-label="Next key"></button>
-    <button data-act="zoom" id="bzoom" class="only-s bare" aria-label="Zoom timeline"></button>
+    <button data-act="hop" data-v="1" id="bnext" class="only-s bare" aria-label="Next saved spot"></button>
     <button data-act="path" title="Click spots on the ground for the selected object to travel through (P)" id="bpath"></button>
     <button data-act="cut" title="Start a new shot with a new camera at the playhead (C)" id="bcut"></button>
     <button data-act="delKey" id="bdel" class="danger" hidden>Delete key</button>
@@ -448,6 +507,7 @@ body.recording #walk .go3,body.recording #walk .mo,body.recording #walk .tip,bod
     <span id="hint"></span>
   </div>
   <div id="tlw"><div id="tl"></div><div id="phm"></div><div id="tbub" hidden></div></div>
+  <div id="tacts"></div>
 </section>
 <nav id="dock" aria-label="Tools for the selection"></nav>
 <dialog id="dlg"></dialog>
@@ -1385,7 +1445,7 @@ cv.addEventListener('pointerdown',e=>{
   if(gizmo.dragging){orbit.enabled=false;press=null;return}
   const mouse=e.pointerType!=='touch',turn=mouse&&(e.button===2||!e.button&&e.altKey);orbit.mouseButtons.LEFT=e.altKey?THREE.MOUSE.ROTATE:null;
   orbit.enabled=!heldStill();if(lookMode&&turn){syncTarget();if(orbit.enabled)aimStart(e);return}
-  if(e.button!==0||turn||pathing){press.turn=turn;syncTarget();return}
+  if(e.button!==0||turn||pathing||placing){press.turn=turn;syncTarget();return}
   const h=pick(e);press.hit=h?.o||null;press.add=e.shiftKey||addMode;
   if(mouse&&(e.shiftKey||boxing)){orbit.enabled=false;press.box=true;return}
   if(lookMode&&!mouse){syncTarget();aimStart(e);return}
@@ -1431,7 +1491,7 @@ const up=e=>{
   if(!e.isPrimary)return;
   if(deskUp(e)){press=null;return}
   if(drag){if(press?.moved)commit();drag=null;orbit.enabled=true}
-  if(press&&!press.moved&&press.btn===0&&!press.turn&&e.type==='pointerup'&&e.target===cv){if(pathing)pathClick(e);else if(press.add)toggleSel(press.hit?.id);else clickSel(press.hit?.id||0)}
+  if(press&&!press.moved&&press.btn===0&&!press.turn&&e.type==='pointerup'&&e.target===cv){if(pathing)pathClick(e);else if(placing)placeTap(e);else if(press.add)toggleSel(press.hit?.id);else clickSel(press.hit?.id||0)}
   press=null;
 };
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
@@ -1443,7 +1503,7 @@ gizmo.addEventListener('objectChange',()=>{
   if(tool==='scale'){let s=r.scale.toArray().map(v=>Math.max(.05,Math.abs(v)));if(isP(o)){const b=evalObj(o,t).s[1],k=s.reduce((a,v)=>Math.abs(v-b)>Math.abs(a-b)?v:a,b);s=[k,k,k]}if(snap&&grab){const d=dim(o),m=isP(o)?.05:.1;s=s.map((v,i)=>Math.abs(v-grab.s.getComponent(i))<1e-4?v:Math.max(m,Math.round(v*d[i]/m)*m)/d[i]);if(isP(o))s[0]=s[2]=s[1]}setPose(o,{s})}
 });
 function gizmoSet(){
-  const o=get(sel),n=nodes.get(sel),hide=!o||pathing||rec||foot||brush.on||(mob()&&mode==='cam')||playing||modal||flying||o.hidden||!movable().length||tool==='sel'||(coarse&&tool==='move'&&!isCam(o))||(tool==='scale'&&KINDS[o.kind]?.fix)||(isCam(o)&&(tool==='scale'||(mode==='cam'&&liveCam()===o)));
+  const o=get(sel),n=nodes.get(sel),hide=!o||pathing||rec||foot||brush.on||(mob()&&mode==='cam')||mob()&&!isCam(o)&&tool!=='move'&&(tool!=='scale'||isP(o))&&picked().length<2||mob()&&placing||playing||modal||flying||o.hidden||!movable().length||tool==='sel'||(coarse&&tool==='move'&&!isCam(o))||(tool==='scale'&&KINDS[o.kind]?.fix)||(isCam(o)&&(tool==='scale'||(mode==='cam'&&liveCam()===o)));
   if(hide){if(gizmo.object)gizmo.detach();gh.visible=false;return}
   const many=picked().length>1,at=many?pivot:n.root;if(many&&!gizmo.dragging)placePivot();if(gizmo.object!==at)gizmo.attach(at);
   gizmo.setMode({move:'translate',lift:'translate',rot:'rotate',scale:'scale'}[tool]);gizmo.setSpace(tool==='move'||tool==='lift'?'world':'local');
@@ -1536,12 +1596,17 @@ const liveCam=()=>get(doc.cuts[shotAt(t)].cam);
 function aimScam(){const c=liveCam(),e=evalCam(c,t),a=ASPECT[doc.aspect];scam.position.copy(e.p);scam.quaternion.copy(e.q);scam.aspect=a;scam.fov=vfov(e.f,a)/DEG;scam.updateProjectionMatrix();return e}
 function resize(){W=view.clientWidth||1;H=view.clientHeight||1;if(exporting)return;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H,false);wake()}
 new ResizeObserver(resize).observe(view);
+/* On a phone the picture fills the screen and the panels float over it. ins is how much of each side is covered: the middle of the
+   view moves to the middle of what is left, so nothing has to be drawn at a new size when a panel slides up */
+const ins={t:0,r:0,b:0,l:0},insTo={t:0,r:0,b:0,l:0};
+function insEase(){const k=matchMedia('(prefers-reduced-motion:reduce)').matches||!mob()?1:.34;let on=false;for(const n in ins){const d=insTo[n]-ins[n];if(Math.abs(d)<.6)ins[n]=insTo[n];else{ins[n]+=d*k;on=true}}if(on)requestAnimationFrame(wake)}
+function shift(){const x=(ins.r-ins.l)/2,y=(ins.b-ins.t)/2;if(x||y)vcam.setViewOffset(W,H,x,y,W,H);else if(vcam.view?.enabled)vcam.clearViewOffset()}
 function layout(){
-  const a=ASPECT[doc.aspect],small=W<560;
-  if(mode==='cam'||foot){const pad=small?8:26,padY=foot?W<=600?pad:66:pad,w=Math.min(W-pad*2,(H-padY*2)*a),h=w/a;frameRect={w,h};Object.assign($('frame').style,{left:(W-w)/2+'px',top:(H-h)/2+'px',width:w+'px',height:h+'px'});$('camtag').textContent=tagText(w<190?2:w<255?1:0)}
-  else{const m=small?120:250,w=a>=1?m:m*.62*Math.max(a,.7),h=w/a;frameRect={w:Math.round(w),h:Math.round(h),x:W-Math.round(w)-12,y:12};Object.assign($('pip').style,{left:frameRect.x+'px',bottom:'12px',width:frameRect.w+'px',height:frameRect.h+'px'});$('pip').firstChild.textContent=tagText()}
-  $('frame').hidden=mode!=='cam'&&!foot;$('pip').hidden=mode==='cam'||!!foot||!!pathing||brush.on&&mob(); // out of the way while spots are picked
-  
+  insEase();const a=ASPECT[doc.aspect],small=W<560||mob();
+  if(mode==='cam'||foot){const pad=small?8:26,padY=foot?W<=600?pad:66:pad,fw=W-ins.l-ins.r,fh=H-ins.t-ins.b,w=Math.max(40,Math.min(fw-pad*2,(fh-padY*2)*a)),h=w/a,x0=ins.l+(fw-w)/2,y0=ins.t+(fh-h)/2;frameRect={w,h,x0,y0};Object.assign($('frame').style,{left:x0+'px',top:y0+'px',width:w+'px',height:h+'px'});$('camtag').textContent=tagText(w<190?2:w<255?1:0)}
+  else{const m=small?120:250,w=a>=1?m:m*.62*Math.max(a,.7),h=w/a;frameRect={w:Math.round(w),h:Math.round(h),x:W-Math.round(w)-12-(mob()?ins.r:0),y:mob()?Math.round(H-insTo.t-10-h):12};Object.assign($('pip').style,{left:frameRect.x+'px',bottom:frameRect.y+'px',width:frameRect.w+'px',height:frameRect.h+'px'});$('pip').firstChild.textContent=tagText(mob()?1:0)}
+  $('frame').hidden=mode!=='cam'&&!foot;$('pip').hidden=mode==='cam'||!!foot||!!pathing||!!placing||brush.on&&mob()||mob()&&(!!rec||onSide.matches&&document.body.classList.contains('tl')); // out of the way while spots are picked
+  capSay();
   const nm=$('scname').firstChild;const wn=doc.name+(doc.scenes.length>1?` / ${nowScene().name}`:'');if(nm.textContent!==wn)nm.textContent=wn;if(TL.dataset.sec!==''+doc.dur){TL.dataset.sec=doc.dur;TL.style.setProperty('--sec',doc.dur)}
 }
 const tagText=short=>`${short>1?'':`Shot ${shotAt(t)+1} · `}${short?'':label(liveCam())+' · '}${Math.round(evalCam(liveCam(),t).f)} mm`; // tall frames have no room for the name
@@ -1555,11 +1620,11 @@ function draw(){
     vcam.fov=2*Math.atan(Math.tan(vfov(e.f,ASPECT[doc.aspect])/2)*H/frameRect.h)/DEG;
   }else{vcam.fov=45;const y=rawY(vcam.position.x,vcam.position.z)+.25;if(land.h.size&&vcam.position.y<y)vcam.position.y=y}
   const fog=fogOf();if(!eyes){const to=Math.max(fog[1],vcam.position.distanceTo(orbit.target)*7);if(haze&&Math.abs(to-haze)>to*.02){haze+=(to-haze)*.25;requestAnimationFrame(wake)}else haze=to;const D=haze;scene.fog.far=Math.max(fog[1],D);scene.fog.near=Math.max(fog[0],D*.35)} // step back far enough and the haze steps back too
-  vcam.aspect=W/H;vcam.updateProjectionMatrix();vcam.updateMatrixWorld();
+  vcam.aspect=W/H;shift();vcam.updateProjectionMatrix();vcam.updateMatrixWorld();ringSet();
   for(const o of doc.objs)if(isCam(o))nodes.get(o.id).root.visible=!eyes&&!playing&&!o.hidden;
   const s=nodes.get(sel);outline.visible=!!s&&!playing&&!foot&&!KINDS[get(sel).kind]?.fix&&!(isCam(get(sel))&&mode==='cam');drawOutline(outline.visible?s:null);dressCams();guide.value=eyes?0:1;
   trails.visible=!playing;if(!playing)drawTrails();drawPicked();sizeDraw();
-  helpers.visible=!foot;renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.render(scene,vcam);[scene.fog.near,scene.fog.far]=fog;if(eyes)filmPass((W-frameRect.w)/2,(H-frameRect.h)/2,frameRect.w,frameRect.h);
+  helpers.visible=!foot;renderer.setScissorTest(false);renderer.setViewport(0,0,W,H);renderer.render(scene,vcam);[scene.fog.near,scene.fog.far]=fog;if(eyes)filmPass(frameRect.x0,H-frameRect.y0-frameRect.h,frameRect.w,frameRect.h);
   if(!eyes&&!$('pip').hidden){
     const g=gh.visible,b=frameRect;helpers.visible=false;gh.visible=false;guide.value=0;renderer.shadowMap.autoUpdate=false;renderer.setScissorTest(true);renderer.setViewport(b.x,b.y,b.w,b.h);renderer.setScissor(b.x,b.y,b.w,b.h);renderer.render(scene,scam);renderer.setScissorTest(false);renderer.shadowMap.autoUpdate=true;helpers.visible=true;gh.visible=g;
   }
@@ -1569,7 +1634,7 @@ function tags(){
   const lift=6+26*Math.max(0,-V(0,0,-1).applyQuaternion(vcam.quaternion).y)**4;
   const box=$('tags'),want=playing?[]:doc.objs.filter(o=>!o.hidden&&(isP(o)||(isCam(o)&&mode!=='cam')||o.id===sel&&!(isCam(o)&&mode==='cam')));
   while(box.children.length<want.length)box.append(document.createElement('span'));while(box.children.length>want.length)box.lastChild.remove();
-  const used=[];want.map((o,i)=>[o,i]).sort((a,b)=>(b[0].id===sel)-(a[0].id===sel)).forEach(([o,i])=>{const n=nodes.get(o.id),h=isCam(o)?.5:dim(o)[1]*n.root.scale.y+.12,p=n.root.position.clone();p.y+=h;p.project(vcam);const el=box.children[i],s=label(o),cls=(isCam(o)?'cam':'')+(o.id===sel?' on':'');if(el.textContent!==s)el.textContent=s;if(el.className!==cls)el.className=cls;el.hidden=p.z>1||Math.abs(p.x)>1.05||Math.abs(p.y)>1.05;const px=(p.x+1)*W/2,py=(1-p.y)*H/2-lift,q=frameRect;if(mode!=='cam'&&px>q.x-20&&px<q.x+q.w+20&&py>H-12-q.h&&py<H+10)el.hidden=true;if(el.hidden)return; // not on top of the shot preview
+  const used=[];want.map((o,i)=>[o,i]).sort((a,b)=>(b[0].id===sel)-(a[0].id===sel)).forEach(([o,i])=>{const n=nodes.get(o.id),h=isCam(o)?.5:dim(o)[1]*n.root.scale.y+.12,p=n.root.position.clone();p.y+=h;p.project(vcam);const el=box.children[i],s=label(o),cls=(isCam(o)?'cam':'')+(o.id===sel?' on':'');if(el.textContent!==s)el.textContent=s;if(el.className!==cls)el.className=cls;el.hidden=p.z>1||Math.abs(p.x)>1.05||Math.abs(p.y)>1.05;const px=(p.x+1)*W/2,py=(1-p.y)*H/2-lift,q=frameRect;if(mode!=='cam'&&px>q.x-20&&px<q.x+q.w+20&&py>H-q.y-q.h&&py<H-q.y+22)el.hidden=true;if(el.hidden)return; // not on top of the shot preview
     const x=(p.x+1)*W/2,w=(s.length*7.2+32)/2;let y=(1-p.y)*H/2-lift;for(let k=0;k<4;k++){const c=used.find(u=>Math.abs(u[0]-x)<u[2]+w&&Math.abs(u[1]-y)<23);if(!c)break;y=c[1]-24}used.push([x,y,w]); // labels stack instead of covering each other
     el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`;el.style.setProperty('--c',COLORS[o.color]||'')});
 }
@@ -1577,7 +1642,7 @@ let lastNow=0;
 let tickAt=0;
 function tick(now,extra){
   if(extra!==true)requestAnimationFrame(tick);tickAt=performance.now();const dt=clamp((now-lastNow)/1000,0,.1);lastNow=now;if(exporting)return;
-  walkTick();if(rec)recTick(dt);brushTick(dt);
+  walkTick();stickTick(dt);if(rec)recTick(dt);brushTick(dt);
   if(playing){t=advance(t+dt*rate);clock();dirty=2}
   if(dirty>0){dirty--;draw()}
 }
@@ -1593,7 +1658,7 @@ function commit(){
 }
 for(const e of['pagehide','visibilitychange'])addEventListener(e,()=>{if(!saveT||(e!=='pagehide'&&!document.hidden))return;clearTimeout(saveT);saveT=0;try{localStorage.setItem(LS,hist[hi])}catch{}},true); // closing the tab must not lose the last change; with nothing waiting, leave it alone: another tab may have saved since
 function step(d){if(hi+d<0||hi+d>=hist.length)return;clearTimeout(saveT);saveT=0;hi+=d;load(JSON.parse(hist[hi]),true);try{localStorage.setItem(LS,hist[hi])}catch{}}
-function load(d,keep){doc=d;tables.clear();if(!get(sel))sel=0;selKey=null;t=clamp(t,0,doc.dur);sync();lightUp();touch();if(!keep){loop=null;hist=[];hi=-1;t=0;sel=get(d.first)?d.first:0;tab=isCam(get(sel))?'camera':'object';frameAll();commit()}refresh()}
+function load(d,keep){doc=d;tables.clear();if(!get(sel))sel=0;selKey=null;t=clamp(t,0,doc.dur);sync();lightUp();touch();if(!keep){loop=null;hist=[];hi=-1;t=0;sel=!mob()&&get(d.first)?d.first:0;tab=isCam(get(sel))?'camera':'object';frameAll();commit()}refresh()}
 /* accept only what a scene file may hold */
 function clean(x){
   if(!x||typeof x!=='object'||!Array.isArray(x.objs))throw Error('not a scene');
@@ -1635,8 +1700,8 @@ const partOk=k=>Object.hasOwn(KINDS,k)&&KINDS[k].g!=='Cast'&&!KINDS[k].fix&&k!==
 let toastT;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>$('toast').classList.remove('show'),3400)};
 function select(id){extra.clear();sel=id;selKey=null;const o=get(id);if(o)tab=isCam(o)?'camera':'object';touch();refresh()}
 function seek(v){t=clamp(Math.round(v*doc.fps)/doc.fps,0,doc.dur);clock();wake()}
-function setPlay(v){playing=v;if(v&&t>=doc.dur-.02)t=0;if(!v)seek(t);$('play').innerHTML=I(v?'pause':'play');$('play').setAttribute('aria-label',v?'Pause':'Play');touch();if(!v)refresh()}
-function frameAll(){const pts=doc.objs.filter(o=>isCast(o)).flatMap(o=>[evalObj(o,0).p,evalObj(o,doc.dur).p]);const c=V(),k=doc.objs.find(isCam);if(pts.length){pts.forEach(p=>c.add(V(...p)));c.divideScalar(pts.length)}else if(k)c.copy(V(0,0,-6).applyQuaternion(quat(k.r)).add(V(...k.p))).setY(0);const R=pts.length?clamp(Math.max(0,...pts.map(p=>V(...p).distanceTo(c)))*1.5,4,22):9;const gy=v=>Math.max(0,groundY(v.x,v.z));
+function setPlay(v){playing=v;if(v&&t>=doc.dur-.02)t=0;if(!v)seek(t);$('play').innerHTML=I(v?'pause':'play');$('play').setAttribute('aria-label',v?'Pause':'Play');touch();psDraw();if(!v)refresh()}
+function frameAll(){const pts=doc.objs.filter(o=>isCast(o)).flatMap(o=>[evalObj(o,0).p,evalObj(o,doc.dur).p]);const c=V(),k=doc.objs.find(isCam);if(pts.length){pts.forEach(p=>c.add(V(...p)));c.divideScalar(pts.length)}else if(k)c.copy(V(0,0,-6).applyQuaternion(quat(k.r)).add(V(...k.p))).setY(0);const R=pts.length?clamp(Math.max(0,...pts.map(p=>V(...p).distanceTo(c)))*(W<H?2.1:1.5),W<H?6:4,W<H?30:22):9;const gy=v=>Math.max(0,groundY(v.x,v.z));
   if(pts.length||!k){free.t=V(c.x,.9,c.z);free.p=V(c.x-R*.55,R*.75+1.5,c.z+R*1.25+2);free.t.y+=gy(c);free.p.y+=gy(c)}
   else{const f=V(0,0,-1).applyQuaternion(quat(k.r));f.y=Math.min(f.y,-.12);f.normalize();free.p=V(...k.p).addScaledVector(f,-3);free.p.y+=1;free.t=free.p.clone().addScaledVector(f,18)} // nobody in it: stand behind the first camera
   free.p.y=Math.max(free.p.y,gy(free.p)+1.5);free.t.y=Math.min(free.t.y,free.p.y-.3);if(mode!=='cam')restoreFree()}
@@ -1658,11 +1723,11 @@ function endPath(ok){
     if(r.squeezed)toast(`Sped up to ${r.speed.toFixed(1)} m/s to fit the scene length. Make the scene longer to slow it down.`);commit()}}
   touch();refresh();
 }
-const spot=(kind,dd=KINDS[kind].d)=>{const[w,,d]=dd,back=KINDS[kind].back;const c=mode==='cam'?pivotFor(liveCam(),scam.position,scam.quaternion,t):orbit.target;let x=Math.round(c.x*2)/2,z=Math.round(c.z*2)/2;if(back)return[x,0,z-back];if(kind==='ocean')return[0,0,0];const taken=doc.objs.filter(o=>!isCam(o)&&o.kind!=='platform'&&o.kind!=='island'&&!KINDS[o.kind].back&&!KINDS[o.kind].fix).map(o=>{const q=evalObj(o,t),k=dim(o),a=Math.abs(S(q.r[1])),b=Math.abs(C(q.r[1])),W=k[0]*q.s[0],D=k[2]*q.s[2];return[q.p[0],q.p[2],(W*b+D*a)/2,(W*a+D*b)/2]});for(let i=0;i<200&&taken.some(([X,Z,hw,hd])=>Math.abs(X-x)<hw+w/2+.2&&Math.abs(Z-z)<hd+d/2+.2);i++)x+=.5;return[x,rnd(groundY(x,z)),z]};
+let spotAt=null;const spot=(kind,dd=KINDS[kind].d)=>{if(spotAt)return spotAt;const[w,,d]=dd,back=KINDS[kind].back;const c=mode==='cam'?pivotFor(liveCam(),scam.position,scam.quaternion,t):orbit.target;let x=Math.round(c.x*2)/2,z=Math.round(c.z*2)/2;if(back)return[x,0,z-back];if(kind==='ocean')return[0,0,0];const taken=doc.objs.filter(o=>!isCam(o)&&o.kind!=='platform'&&o.kind!=='island'&&!KINDS[o.kind].back&&!KINDS[o.kind].fix).map(o=>{const q=evalObj(o,t),k=dim(o),a=Math.abs(S(q.r[1])),b=Math.abs(C(q.r[1])),W=k[0]*q.s[0],D=k[2]*q.s[2];return[q.p[0],q.p[2],(W*b+D*a)/2,(W*a+D*b)/2]});for(let i=0;i<200&&taken.some(([X,Z,hw,hd])=>Math.abs(X-x)<hw+w/2+.2&&Math.abs(Z-z)<hd+d/2+.2);i++)x+=.5;return[x,rnd(groundY(x,z)),z]};
 function bakeMove(c){const[a,b]=shotRange(c,t),L=b-a,orb=c.move.startsWith('orbit'),bt=BEAT[c.move]?.(L),W=(bt?[0,bt[0],bt[0]+bt[1]*.3,bt[0]+bt[1]*.6,bt[0]+bt[1],L-.001]:c.move==='punch'?[0,...[.25,.45,.65].flatMap(k=>[L*k,L*k+Math.min(.2,L*.12)]),L-.001]:c.move==='creep'?Array.from({length:9},(_,i)=>i/8*(L-.001)):null)?.filter((v,i,A)=>v<L&&(!i||v-A[i-1]>.03)),n=W?W.length:c.move==='static'?1:orb?12:c.move==='vertigo'?6:2,ks=[];for(let i=0;i<n;i++){const tt=W?a+W[i]:n===1?t:lerp(a,b-.001,i/(n-1)),e=evalCam({...c,follow:0,shake:0,look:0},tt),r=new THREE.Euler().setFromQuaternion(e.q,'YXZ');ks.push({t:rnd(tt),p:e.p.toArray().map(rnd),r:[r.x,r.y,r.z].map((v,j)=>rnd(i?near(v,ks[i-1].r[j]):v)),s:[1,1,1],f:rnd(e.f)})}c.keys=ks;if(orb)c.ease='steady';c.move='static'}
 const ACT={
   undo:()=>step(-1),redo:()=>step(1),view:b=>setView(b.dataset.v),tool:b=>{tool=b.dataset.v;touch();refresh()},snap:()=>{snap=!snap;refresh();wake()},
-  tab:b=>{tab=b.dataset.v;if(b.dataset.v==='camera'&&!isCam(get(sel)))sel=liveCam().id;if(mob())document.body.classList.add('sheet');touch();refresh()},
+  tab:b=>{tab=b.dataset.v;if(b.dataset.v==='camera'&&!isCam(get(sel)))sel=liveCam().id;if(mob()&&!rec)document.body.classList.add('sheet');touch();refresh()},
   closeSheet:()=>{document.body.classList.remove('sheet');refresh()},
   sec:b=>{const[a,h]=b.dataset.v.split(':');goSec=h;ACT.tab({dataset:{v:a}})},
   deselect:()=>{if(selKey)selKey=null;else sel=0;touch();refresh()},
@@ -1676,15 +1741,15 @@ const ACT={
     doc.objs=doc.objs.filter(x=>x!==o);if(isCam(o)){doc.cuts=doc.cuts.filter(c=>c.cam!==o.id);if(!doc.cuts.length)doc.cuts=[{t:0,cam:cams()[0].id}];doc.cuts[0].t=0}for(const c of cams()){if(c.look===o.id)c.look=0;if(c.follow===o.id)c.follow=0}for(const x of doc.objs)if(x.ride===o.id){doc.objs.push(o);rideOn(x,0);doc.objs.pop()}sel=0;sync();commit()},
   focus:()=>{const o=get(sel);if(!o)return frameAll();const p=nodes.get(sel).root.position,h=isCam(o)?0:dim(o)[1]*nodes.get(sel).root.scale.y/2,d=vcam.position.clone().sub(orbit.target).normalize();if(mode==='cam')setView('free');orbit.target.set(p.x,p.y+h,p.z);vcam.position.copy(orbit.target).addScaledVector(d,Math.max(5,h*5));orbit.update()},
   play:()=>setPlay(!playing),start:()=>{seek(0);refresh()},
-  key:()=>{const o=get(sel);if(!o)return toast('Select something first');const on=mob()&&keyHere();if(on){selKey={id:sel,t:on.t,k:'key'};return ACT.delKey()}if(isCam(o)&&!o.keys.length){bakeMove(o);if(o.keys.length>1)toast('Turned the preset move into keys you can edit')}
-    const q=interp(o,t);if(!o.keys.length)o.keys=[{t:rnd(t),...q}];if(!isCam(o))o.keys.forEach(k=>delete k.f);setPose(o,{p:evalObj(o,t).p});commit();if(o.keys.length===1)toast('Key set. Move the playhead, then move the object: it animates between the two.')},
+  key:()=>{const o=get(sel);if(!o)return toast('Select something first');const on=mob()&&keyHere();if(on){selKey={id:sel,t:on.t,k:'key'};return ACT.delKey()}if(isCam(o)&&!o.keys.length){bakeMove(o);if(o.keys.length>1)toast(mob()?'Turned the ready-made move into saved spots you can change':'Turned the preset move into keys you can edit')}
+    const q=interp(o,t);if(!o.keys.length)o.keys=[{t:rnd(t),...q}];if(!isCam(o))o.keys.forEach(k=>delete k.f);setPose(o,{p:evalObj(o,t).p});commit();if(o.keys.length===1)toast(mob()?`Spot saved. Now slide to another time and ${isCam(o)?'move the camera':'drag '+label(o)+' somewhere else'}. It glides between the two.`:'Key set. Move the playhead, then move the object: it animates between the two.')},
   delKey:()=>{const o=selKey&&get(selKey.id);if(!o)return;if(selKey.k==='key'){if(o.keys.length===1)Object.assign(o,{p:o.keys[0].p,r:o.keys[0].r,s:o.keys[0].s},isCam(o)&&{f:o.keys[0].f});o.keys=o.keys.filter(k=>Math.abs(k.t-selKey.t)>1e-3)}else o.acts=o.acts.filter((a,i)=>!i||Math.abs(a.t-selKey.t)>1e-3);selKey=null;commit()},
   clearKeys:()=>{const o=get(sel);Object.assign(o,ownPose(o,t));if(!isCam(o))delete o.f;o.keys=[];o.face=false;selKey=null;commit()},
   path:()=>{const o=get(sel);if(!o)return toast('Select a person or object first');if(KINDS[o.kind]?.fix)return;if(grouped())return toast('Press Make one object first. Then it can travel along a path.');setPlay(false);if(doc.dur-t<.3)seek(0);pathing={id:o.id,pts:[],from:evalObj(o,t)};if(isCam(o)&&mode==='cam')setView('top');document.body.classList.remove('sheet');$('toast').classList.remove('show');$('pathbar').hidden=false;pathDraw();refresh()},
   pathDone:()=>endPath(true),pathCancel:()=>endPath(false),
-  cut:()=>{const i=shotAt(t),c=doc.cuts[i],old=liveCam(),src=mode==='cam'?evalCam(old,t,true):{p:vcam.position,q:vcam.quaternion,f:28},e=new THREE.Euler().setFromQuaternion(src.q,'YXZ');
-    if(t-c.t<.25||shotEnd(i)-t<.25)return toast('Move the playhead to where the new shot should start, then cut');
-    const n=mk(doc,'cam',{p:src.p.toArray().map(rnd),r:[e.x,e.y,e.z].map(rnd),f:rnd(src.f)});doc.cuts.splice(i+1,0,{t:rnd(t),cam:n.id});sync();sel=n.id;tab='camera';setView('cam');commit();toast(`New shot. ${mob()?'Drag':'Right-drag'} in the view to frame it.`)},
+  cut:()=>{const i=shotAt(t),c=doc.cuts[i];if(mob()&&(t-c.t<.25||shotEnd(i)-t<.25)&&shotEnd(i)-c.t>=.6){if(playing)setPlay(false);t=Math.round((c.t+shotEnd(i))/2*doc.fps)/doc.fps;glide()}const old=liveCam(),src=mode==='cam'?evalCam(old,t,true):{p:vcam.position,q:vcam.quaternion,f:28},e=new THREE.Euler().setFromQuaternion(src.q,'YXZ');
+    if(t-c.t<.25||shotEnd(i)-t<.25)return toast(mob()?'This shot is too short to split. Make the scene longer first.':'Move the playhead to where the new shot should start, then cut');
+    const n=mk(doc,'cam',{p:src.p.toArray().map(rnd),r:[e.x,e.y,e.z].map(rnd),f:rnd(src.f)});doc.cuts.splice(i+1,0,{t:rnd(t),cam:n.id});sync();sel=n.id;tab='camera';setView('cam');commit();toast(mob()?'New shot. Use the thumb sticks to frame it.':'New shot. Right-drag in the view to frame it.')},
   uncut:()=>{const i=shotAt(t);if(doc.cuts.length===1)return;const[c]=doc.cuts.splice(i,1);doc.cuts[0].t=0;if(!doc.cuts.some(x=>x.cam===c.cam)){doc.objs=doc.objs.filter(o=>o.id!==c.cam);sync()}sel=liveCam().id;commit()},
   color:b=>{get(sel).color=b.dataset.v;sync();commit()},
   act:b=>{const o=get(sel),a=b.dataset.v,k=o.acts.find(x=>Math.abs(x.t-t)<.05);if(k)k.a=a;else if(t<.05)o.acts[0].a=a;else o.acts.push({t:rnd(t),a});o.acts.sort((x,y)=>x.t-y.t);commit()},
@@ -1792,7 +1857,7 @@ const PANELS={
     ${travelPanel(o)}${toolsPanel(o)}${worldRow(o)}<div class="row" style="margin-top:18px"><button data-act="drop">To floor</button><button data-act="dup">Duplicate</button><button class="danger" data-act="del">Delete</button></div>`;
   },
   camera(){
-    const i=shotAt(t),c=isCam(get(sel))?get(sel):liveCam();if(sel!==c.id)sel=c.id;const live=c===liveCam(),q=interp(c,t),who=Object.fromEntries([[0,'Nobody'],...doc.objs.filter(o=>isCast(o)||o.id===c.look||o.id===c.follow).map(o=>[o.id,label(o)])]);
+    const i=shotAt(t),c=isCam(get(sel))?get(sel):liveCam();if(sel!==c.id&&(!mob()||document.body.classList.contains('sheet')))sel=c.id;const live=c===liveCam(),q=interp(c,t),who=Object.fromEntries([[0,'Nobody'],...doc.objs.filter(o=>isCast(o)||o.id===c.look||o.id===c.follow).map(o=>[o.id,label(o)])]);
     return`<h2>${esc(label(c))}${live?`, shot ${i+1} of ${doc.cuts.length}`:', not live here'}</h2>
     ${live?`<div class="row"><button data-act="reverse" title="Look back from the opposite side">Reverse angle</button></div>`:''}<div style="height:6px"></div>${mode==='cam'&&live?`<p>${mob()?'Drag in the view to frame the shot. Pinch':'Right-drag in the view to frame the shot, middle-drag to slide. Scroll'} to move closer.</p>`:`<div class="row"><button class="go" data-act="view" data-v="cam">Look through</button><button data-act="fromView" title="Move this camera to match what you see now">Use this view</button></div>`}<div class="row" style="margin-top:6px"><button data-act="walk" title="Stand in the scene and find the spot (W)">${I('walk')}Walk there to place it</button></div>
     <h2>Move during the shot</h2><div class="row2">${btns(MOVES1,'move',c.keys.length?'':c.move)}</div><h2>1970s moves</h2><div class="row2">${btns(MOVES7,'move',c.keys.length?'':c.move)}</div>
@@ -1862,7 +1927,7 @@ const pos=v=>mob()?`calc(${rnd(v)}px*var(--pps))`:v/doc.dur*100+'%';
 const fitPps=()=>Math.max(8,(half*2-70)/doc.dur),perSec=()=>mob()?pps:((TL.querySelector('.ruler .tk')?.offsetWidth||600)/doc.dur);
 const zoomed=()=>{TL.style.setProperty('--pps',pps);pin()};
 new ResizeObserver(()=>{if(!TL.clientWidth)return;half=TL.clientWidth/2;TL.style.setProperty('--half',half+'px');zoomed();if(!mob())clock()}).observe(TL);
-const clockText=()=>{$('clock').textContent=mob()?`${t.toFixed(1)} / ${+doc.dur.toFixed(1)} s`:`${t.toFixed(2)} s`};
+const clockText=()=>{$('clock').textContent=mob()?`${t.toFixed(1)} / ${+doc.dur.toFixed(1)} s`:`${t.toFixed(2)} s`;psDraw()};
 function pin(){if(!mob())return;cancelAnimationFrame(tween);tween=0;TL.scrollLeft=t*pps;lastX=TL.scrollLeft}
 function glide(){ // slide the timeline so the playhead lands on t
   clockText();wake();if(!mob())return clock();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return pin();
@@ -1920,7 +1985,7 @@ function follow(){
   b.hidden=false;b.style.left=clamp(d.x-w.left,40,w.width-40)+'px';
 }
 function edgeScroll(){ // hold a key near the side of a phone screen and the timeline keeps moving
-  if(!tdrag)return;requestAnimationFrame(edgeScroll);if(!mob()||!tdrag.moved||tdrag.pan)return;const b=TL.getBoundingClientRect(),l=b.left+84-tdrag.x,r=tdrag.x-(b.right-44),v=l>0?-l:r>0?r:0;if(v){TL.scrollLeft+=clamp(v*.2,-9,9);follow()}
+  if(!tdrag)return;requestAnimationFrame(edgeScroll);if(!mob()||!tdrag.moved||tdrag.pan)return;const b=TL.getBoundingClientRect(),l=b.left+124-tdrag.x,r=tdrag.x-(b.right-44),v=l>0?-l:r>0?r:0;if(v){TL.scrollLeft+=clamp(v*.2,-9,9);follow()}
 }
 addEventListener('pointermove',e=>{if(!tdrag||!e.isPrimary)return;tdrag.x=e.clientX;if(!tdrag.moved&&Math.abs(tdrag.x-tdrag.x0)<(tdrag.scrub?1:4))return;tdrag.moved=true;follow()});
 function finish(){const d=tdrag;if(!d)return;tdrag=null;$('tbub').hidden=true;if(d.moved)dragEnd=performance.now();if(d.pan)return;if(d.moved&&!d.scrub){if(d.end)t=Math.min(t,doc.dur);commit()}else refresh();if(mob())glide()}
@@ -1942,19 +2007,13 @@ for(const n of['touchend','touchcancel'])TL.addEventListener(n,e=>{if(pinch&&e.t
 /* one-time tips */
 function tip(k,m){try{if(localStorage.getItem('blockout-tip-'+k))return;localStorage.setItem('blockout-tip-'+k,'1')}catch{}toast(m)}
 
-/* the phone dock: tools for whatever is selected */
+/* everything at the bottom of a phone screen follows what is selected */
 function dock(){
-  const here=keyHere();$('bkey').classList.toggle('on',mob()&&!!here);$('bkey').setAttribute('aria-label',mob()&&here?'Remove key':'Set key');if(!mob()){stripDraw();return}
-  if(mode==='cam'&&isCam(get(sel))&&get(sel)!==liveCam()&&!selKey&&!rec)sel=liveCam().id; // in camera view the tools follow the shot on screen
-  const o=get(sel),B=(a,v,i,l,on)=>`<button data-act="${a}" data-v="${v}"${on?' class="on"':a==='record'?' class="rec"':''}>${I(i)}${l}</button>`;let h,more=true;
-  if(selKey?.tap&&keyItem()){h=[B('nudge',-1,'back','Earlier'),B('nudge',1,'next','Later'),B('delKey','','del',selKey.k==='act'?'Delete action':'Delete key')];more=false}
-  else if(!o)h=[B('sec','camera:','cam','Camera'),B('cut','','cut','New shot'),B('board','','grid','Scenes'),B('walk','','walk','Walk'),B('terrain','','land','Land'),B('sec','scene:Light','sun','Light'),B('focus','','focus','Show all')];
-  else if(picked().length>1)h=[grouped()?B('ungroup','','group','Ungroup'):B('group','','group','Group'),B('saveOwn','','made','Save object'),B('tool','rot','rot','Turn',tool==='rot'),B('tool','lift','lift','Raise',tool==='lift'),B('dup','','dup','Copy'),B('selectMore','','plus',addMode?'Stop adding':'Add more',addMode),B('del','','del','Delete')];
-  else if(isCam(o))h=[...(mode==='cam'?[]:[B('view','cam','cam','Look through'),B('tool','rot','rot','Turn',tool==='rot')]),B('sec','camera:Move','mWalk','Moves'),B('sec','camera:Lens','lens','Lens'),B('walk','','walk','Walk'),B('record','','mRec','Record'),B('cut','','cut','New shot'),B('sec','camera:Tracking','track','Follow'),B('sec','camera:Shots','edit','Shots')];
-  else if(isP(o))h=[B('record','','mRec','Record'),B('path','','path','Walk path'),B('sec','object:Walk style','mStyle','Walk style'),B('sec','object:Action','person','Action'),B('tool','rot','rot','Turn',tool==='rot'),B('tool','lift','lift','Raise',tool==='lift')];
-  else h=[B('tool','rot','rot','Turn',tool==='rot'),KINDS[o.kind].fix?'':B('tool','scale','scale','Size',tool==='scale'),B('tool','lift','lift','Raise',tool==='lift'),B('dup','','dup','Copy'),B('record','','mRec','Record'),B('path','','path','Path'),B('del','','del','Delete')];
-  const m=$('dock').querySelector('.more'),key=(selKey?.tap?'k':'')+sel,x=m&&$('dock').dataset.k===key?m.scrollLeft:0,html=`<div class="fix">${o||selKey?.tap?`<button class="back" data-act="deselect">${I('back')}Back</button>`:`<button data-act="quick">${I('mQuick')}Quick shot</button>`}</div><div class="more">${h.join('')}</div>${more?`<div class="fix last">${B('more','','mMore','More')}</div>`:''}`;
-  if($('dock')._h!==html){$('dock').innerHTML=html;$('dock')._h=html;$('dock').dataset.k=key;$('dock').querySelector('.more').scrollLeft=x}
+  if(mob()){
+    const here=!!keyHere();$('bkey').classList.toggle('on',here);$('bkey').lastChild.textContent=here?'Remove spot':'Save spot';$('bkey').setAttribute('aria-label',here?'Remove saved spot':'Save spot');
+    if(mode==='cam'&&!rec&&(!get(sel)&&!addMode||isCam(get(sel))&&get(sel)!==liveCam()&&!selKey))sel=liveCam().id; // in camera view the tools follow the shot on screen
+    deckDraw();
+  }else{$('bkey').classList.remove('on');$('bkey').setAttribute('aria-label','Set key')}
   stripDraw();
 }
 
@@ -1975,7 +2034,7 @@ function paint(){
   $('hint').textContent=brush.on?'Drag to paint, Shift for the opposite, [ ] for size. Right-drag looks around. Esc when done.':mode==='cam'?'Right-drag to orbit the shot camera, middle-drag to slide it, scroll to get closer.':!o?'Click or drag a box to select. Right-drag orbits, middle-drag slides the view. Ctrl+K finds any command.':isCam(o)?'Press Camera to frame this shot by hand, or pick a move on the right.':isP(o)?`Drag ${label(o)} to place them, or press Draw path to make them walk.`:`Drag ${label(o)} to move it, or press G, R or S and move the mouse.`;
   timeline();wake();
 }
-$('bscenes').innerHTML=I('grid');$('bprev').innerHTML=I('back');$('bnext').innerHTML=I('next');$('bzoom').innerHTML=I('zoom');$('undo').innerHTML=I('undo');$('redo').innerHTML=I('redo');$('bstart').innerHTML=I('start');$('play').innerHTML=I('play');$('bkey').innerHTML=I('key')+'<span class="wide">Set key</span>';$('bpath').innerHTML=I('path')+'Draw path';$('bcut').innerHTML=I('cut')+'New shot';
+$('bprev').innerHTML=I('back');$('bnext').innerHTML=I('next');$('undo').innerHTML=I('undo');$('redo').innerHTML=I('redo');$('bstart').innerHTML=I('start');$('play').innerHTML=I('play');$('bkey').innerHTML=I('key')+'<span class="wide">Set key</span><span class="only-s">Save spot</span>';$('bpath').innerHTML=I('path')+'Draw path';$('bcut').innerHTML=I('cut')+'New shot';
 $('add').innerHTML=['Cast','Shapes','Set','Land'].map(g=>`<h2>${{Cast:'People and movers',Shapes:'Basic shapes',Set:'Set pieces',Land:'Landscape'}[g]}</h2><div class="tiles">${Object.entries(KINDS).filter(([,k])=>k.g===g).map(([k,v])=>`<button data-act="add" data-v="${k}">${I(k)}${v.l}</button>`).join('')}</div>`).join('')+'<div id="ownobj"></div>';
 
 /* ---------- desktop: several things at once, keyboard transforms, flying, timeline editing, menus ---------- */
@@ -2673,21 +2732,22 @@ new MutationObserver(()=>{figWatch.disconnect();figSeen.clear();const now=perfor
 /* ---------- mobile: one-thumb camera, dials, recording, quick shot, preview, sheets, coaching ---------- */
 Object.assign(P,{
   mOrbit:'M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM20 9c2 3-2 7-8 7S1.500 12.500 4 9M4 9l-1 3.500M4 9l3.500.5M20 9l-3-2',mLook:'M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',mLean:'M6 5.500l13.500 3.600-3.100 11.500L2.900 17zM12 1.500a6 6 0 0 1 6 2.500M18 1v3h-3',
-  mRec:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',mFull:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',mMore:'M5 12h.01M12 12h.01M19 12h.01M5 12.500h.01M12 12.500h.01M19 12.500h.01',mQuick:'M13 2L5 13h6l-1 9 8-12h-6z',mClose:'M6 6l12 12M18 6L6 18',
+  mRec:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',mFull:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',mMore:'M5 12h.01M12 12h.01M19 12h.01M5 12.500h.01M12 12.500h.01M19 12.500h.01',mQuick:'M13 2L5 13h6l-1 9 8-12h-6z',mClose:'M6 6l12 12M18 6L6 18',mTime:'M3 6h10M7 12h14M5 18h9',mChev:'M7 10l5 5 5-5',mLeft:'M20 12H5M11 6l-6 6 6 6',mRight:'M4 12h15M13 6l6 6-6 6',
   mStyle:'M13 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM13 8l-2 6 3 3v5M11 14l-3 3-3 1M13 9l3 3h3M12 9l-4 2v3',mUp:'M12 20V5M6 10l6-6 6 6',mDown:'M12 4v15M6 14l6 6 6-6',mTall:'M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4',mWalk:'M4 20c6 0 4-6 9-6s3-8 7-8M17 3l3 3-3 3'
 });
 const el=(tag,attrs,html='')=>{const n=document.createElement(tag);Object.assign(n,attrs);n.innerHTML=html;return n};
 const buzz=(ms=8)=>{try{navigator.vibrate?.(ms)}catch{}};
 const strip=el('div',{id:'strip'}),coachBox=el('div',{id:'coach'}),pvBox=el('div',{id:'pv'}),recBox=el('div',{id:'rec',hidden:true}),camcap=el('div',{id:'camcap',hidden:true});
-$('time').before(strip);document.body.append(coachBox,pvBox);view.append(camcap,recBox,
-  el('button',{className:'fab l',ariaLabel:'Add something'},I('plus')),el('button',{className:'fab r',ariaLabel:'Watch the shot full screen'},I('mFull')));
-view.querySelector('.fab.l').dataset.act='addMenu';view.querySelector('.fab.r').dataset.act='preview';
+const deck=el('div',{id:'deck'},'<button class="grab" data-act="timeline" aria-label="Open the timeline"></button><div id="ps"><button data-act="play" aria-label="Play"></button><div class="scrub" role="slider" tabindex="0" aria-label="Time" aria-valuemin="0"><span id="pk"></span><b></b></div><output></output></div><div id="dhead"></div>');
+const sticks=el('div',{id:'sticks'},`<div class="stk" data-stk="move" role="group" aria-label="Move stick"><i>Move</i></div><div class="mid"><div class="ud"><button data-up="1">${I('mUp')}Up</button><button data-up="-1">${I('mDown')}Down</button></div><div class="zm dl" data-k="f"><button data-step="-1" aria-label="Zoom out">−</button><div class="dial" role="slider" tabindex="0" aria-label="Zoom"><b></b><small>Zoom</small></div><button data-step="1" aria-label="Zoom in">+</button></div></div><div class="stk" data-stk="look" role="group" aria-label="Look stick"><i>Look</i></div>`);
+$('time').after(deck);deck.append(strip,$('dock'));document.body.append(sticks,coachBox,pvBox);view.append(camcap,recBox);
+$('bscenes').innerHTML=`<span></span>${I('mChev')}`;$('bwatch').innerHTML=I('play')+'Watch';$('btlx').innerHTML=I('mClose');$('time').prepend(el('div',{className:'grab'}));
 document.querySelector('header [data-act=help]').before(Object.assign(el('button',{className:'bare wide',title:'Make a finished shot in four steps'},I('mQuick')+'Quick shot')));document.querySelector('header [data-act=help]').previousSibling.dataset.act='quick';
-$('side').prepend(el('div',{className:'grab'}));$('add').prepend(el('div',{className:'grab'}));
+$('side').prepend(el('div',{className:'grab'}));$('add').prepend(el('div',{className:'top'},`<div class="grab"></div><div class="phead"><div><h2>Add something</h2><p>Tap one, then tap the ground to place it.</p></div><button class="x" data-act="addClose" aria-label="Close">${I('mClose')}</button></div><div id="acats" class="cats" role="group" aria-label="Kinds"></div>`));
 const placeAdd=()=>(mob()?document.body:view).append($('add'));placeAdd();MQ.addEventListener('change',placeAdd);
 
 /* --- what one finger does in camera view. The pose is kept as angles, so a leaning camera stays leaning --- */
-const CAMDRAG={orbit:['Orbit','mOrbit','Drag to circle around your subject. Pinch to go closer.'],look:['Look','mLook','Drag to aim the camera without moving it.'],slide:['Slide','move','Drag to shift the camera sideways, up or down.'],zoom:['Zoom','zoom','Drag sideways to change the lens. The camera stays put.'],lean:['Lean','mLean','Drag sideways to tilt the horizon.']};
+const CAMDRAG={orbit:['Circle','mOrbit','Drag the picture to circle. Pinch to go closer.'],look:['Turn','mLook','Drag the picture to aim the camera without moving it.'],slide:['Slide','move','Drag the picture to shift the camera sideways, up or down.'],zoom:['Zoom','zoom','Drag the picture sideways to change the lens. The camera stays put.'],lean:['Lean','mLean','Drag the picture sideways to tilt the horizon.']};
 let camDrag='orbit',rigP=null;
 const fingers=new Map();
 function rigStart(c){const e=evalCam(c,t,true),r=new THREE.Euler().setFromQuaternion(e.q,'YXZ'),pv=pivotFor(c,e.p,e.q,t);return{c,p:e.p,x:r.x,y:r.y,z:r.z,zr:r.z,f:e.f,pv,D:clamp(pv.distanceTo(e.p),.5,60)}}
@@ -2729,12 +2789,12 @@ addEventListener('pointermove',e=>{
   if(rec||!rigP||!fingers.has(e.pointerId))return;const a=fingers.get(e.pointerId);
   if(!rigP.moved){if(Math.hypot(e.clientX-a.x0,e.clientY-a.y0)<5)return;rigP.moved=true;a.x=e.clientX;a.y=e.clientY;return}
   if(fingers.size===1&&camDrag==='look')rigP.aimed=true;
-  rigDrag(e,rigP,camDrag);rigWrite(rigP);if(camDrag==='zoom'||camDrag==='lean')dialShow();wake();
+  rigDrag(e,rigP,camDrag);rigWrite(rigP);if(fingers.size>1||camDrag==='zoom')zoomSay();wake();
 });
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{
   if(rec){recUp(e);return}
   if(!fingers.delete(e.pointerId)||fingers.size)return;const g=rigP;rigP=null;if(!g)return;
-  if(g.dirty){coachSeen.rig=true;commit()}else if(!g.moved&&n==='pointerup')clickSel(pick(e)?.o.id||liveCam().id);
+  if(g.dirty){coachSeen.rig=true;commit()}else if(!g.moved&&n==='pointerup'){if(placing)placeTap(e);else clickSel(pick(e)?.o.id||liveCam().id)}
 });
 
 TL.addEventListener('pointerdown',()=>{if(coach?.i<0)coachEnd()},true);$('bar').addEventListener('pointerdown',()=>{if(coach?.i<0)coachEnd()},true); // starting to work answers the welcome card
@@ -2757,31 +2817,32 @@ const DIAL={
   r2:{l:'Lean',get:()=>evalObj(get(sel),t).r[2],set:v=>objTurn(2,v),per:.5*DEG,step:15*DEG,snap:5*DEG,mag:0,say:deg},
   h:{l:'Height off the floor',get:()=>evalObj(get(sel),t).p[1],set:v=>{const p=evalObj(get(sel),t).p;p[1]=clamp(v,-50,200);setPose(get(sel),{p})},per:.01,step:.1,snap:.05,mag:0,say:met},
   sa:{l:'All',get:()=>oSize(1),set:v=>{const o=get(sel),s=evalObj(o,t).s,k=clamp(v/oSize(1),.01,100);setPose(o,{s:s.map(x=>clamp(x*k,.005,900))})},mul:.005,step:.1,snap:.01,say:met},
+  gy:{l:'Turn all',get:()=>gangOf().yaw,set:v=>{gangOf().yaw=v;gangGo()},per:.6*DEG,step:15*DEG,snap:5*DEG,mag:0,say:deg},gh:{l:'Raise all',get:()=>gangOf().up,set:v=>{gangOf().up=v;gangGo()},per:.01,step:.1,snap:.05,mag:0,say:met},gk:{l:'Size of all',get:()=>gangOf().size,set:v=>{gangOf().size=clamp(v,.05,40);gangGo()},mul:.005,step:.1,snap:.01,say:v=>Math.round(v*100)+'%'},
   s0:{l:'Width',get:()=>oSize(0),set:v=>setSize(0,v),mul:.005,step:.1,snap:.01,say:met},s1:{l:'Height',get:()=>oSize(1),set:v=>setSize(1,v),mul:.004,step:.05,snap:.01,say:met},s2:{l:'Depth',get:()=>oSize(2),set:v=>setSize(2,v),mul:.005,step:.1,snap:.01,say:met}
 };
 let dialK='',dialD=null,dialX=0,rep=null;
 function stripKeys(){ // which dials belong to the tool in hand
   const o=get(sel);if(tool==='move'||tool==='sel'||!o||selKey?.tap)return null;
-  if(isCam(o))return mode!=='cam'&&tool==='rot'?['cy','cx','cl']:null;
+  if(picked().length>1)return[{rot:'gy',lift:'gh',scale:'gk'}[tool]];if(isCam(o))return mode!=='cam'&&tool==='rot'?['cy','cx','cl']:null;
   if(tool==='rot')return isP(o)?['r1']:['r1','r0','r2'];if(tool==='lift')return['h'];
   return KINDS[o.kind].fix?null:isP(o)?['s1']:['sa','s0','s1','s2'];
 }
-const dialHTML=(k,ok)=>{const d=DIAL[k],v=d.get();return`<div class="dl" data-k="${k}"><button data-step="-1" aria-label="${d.l} down">−</button><div class="dial" role="slider" tabindex="0" aria-label="${d.l}" aria-valuenow="${rnd(v)}" aria-valuetext="${d.say(v)}" style="--x:${dialX}px"><b>${d.say(v)}</b></div><button data-step="1" aria-label="${d.l} up">+</button>${ok?'<button class="go ok" data-act="tool" data-v="move">Done</button>':''}</div>`};
-function dialShow(){const d=strip.querySelector('.dl');if(!d)return;const D=DIAL[d.dataset.k],v=D.get(),q=d.querySelector('.dial');q.firstChild.textContent=D.say(v);q.setAttribute('aria-valuetext',D.say(v));q.setAttribute('aria-valuenow',rnd(v));q.style.setProperty('--x',dialX+'px')}
+const dialHTML=k=>{const d=DIAL[k],v=d.get();return`<div class="dl" data-k="${k}"><button data-step="-1" aria-label="${d.l} down">−</button><div class="dial" role="slider" tabindex="0" aria-label="${d.l}" aria-valuenow="${rnd(v)}" aria-valuetext="${d.say(v)}" style="--x:${dialX}px"><b>${d.say(v)}</b></div><button data-step="1" aria-label="${d.l} up">+</button></div>`};
+function dialShow(){for(const b of[strip,sticks])dialSay(b.querySelector('.dl'))}
+function dialSay(d){if(!d||d.parentElement!==strip&&mode!=='cam')return;const D=DIAL[d.dataset.k],v=D.get(),q=d.querySelector('.dial');q.firstChild.textContent=D.say(v);q.setAttribute('aria-valuetext',D.say(v));q.setAttribute('aria-valuenow',rnd(v));q.style.setProperty('--x',dialX+'px')}
 const lookOn=()=>mob()?camDrag==='look':lookMode;
 function stripDraw(){
-  view.classList.toggle('busy',!!(pathing||rec));if(dialD||rep)return;const m=mob()&&!document.body.classList.contains('sheet'),ks=m&&stripKeys(),cam=m&&!ks&&mode==='cam'&&!pathing;let h='';
-  if(ks){if(!ks.includes(dialK))dialK=ks[0];h=(ks.length>1?`<div class="chips">${ks.map(k=>`<button data-dial="${k}" class="${k===dialK?'on':''}" aria-pressed="${k===dialK}">${DIAL[k].l}</button>`).join('')}</div>`:'')+dialHTML(dialK,true)}
-  else if(cam)h=(camDrag==='zoom'?dialHTML('f'):camDrag==='lean'?dialHTML('cl'):'')+`<div class="modes" role="group" aria-label="What one finger does">${Object.entries(CAMDRAG).map(([k,[l,i]])=>`<button data-cam="${k}" class="${k===camDrag?'on':''}" aria-pressed="${k===camDrag}">${I(i)}${l}</button>`).join('')}</div>`;
+  view.classList.toggle('busy',!!(pathing||rec));document.body.classList.toggle('picking',!!(pathing||placing));if(dialD||rep)return;const m=mob(),o=m&&get(sel),ks=o&&stripKeys(),cam=m&&mode==='cam'&&!pathing;let h='';
+  if(ks){if(!ks.includes(dialK))dialK=ks[0];h=(ks.length>1?`<div class="chips">${ks.map(k=>`<button data-dial="${k}" class="${k===dialK?'on':''}" aria-pressed="${k===dialK}">${DIAL[k].l}</button>`).join('')}</div>`:'')+dialHTML(dialK)}
+  else if(o&&tool==='move'&&movable().length&&!(cam&&isCam(o))&&!KINDS[o.kind]?.fix)h=`<div class="nud" role="group" aria-label="Small steps">${[['l','mLeft','Left'],['r','mRight','Right'],['f','mUp','Away'],['b','mDown','Closer']].map(([d,i,l])=>`<button data-nud="${d}">${I(i)}${l}</button>`).join('')}</div>`;
   if(strip._h!==h){strip.innerHTML=h;strip._h=h}
-  strip.classList.toggle('cam',!!cam);document.body.classList.toggle('strip',!!h);
-  const vh=view.clientHeight,band=(vh-Math.min(vh-16,(view.clientWidth-16)/ASPECT[doc.aspect]))/2;camcap.hidden=!cam||playing||!!rec||band<30;camcap.textContent=cam?CAMDRAG[camDrag][2]:'';
 }
-strip.addEventListener('click',e=>{const c=e.target.closest('[data-cam]'),d=e.target.closest('[data-dial]');if(c){camDrag=c.dataset.cam;buzz();dialX=0;stripDraw();if(camcap.hidden)toast(CAMDRAG[camDrag][2])}if(d)dialK=d.dataset.dial;if(c||d){dialX=0;stripDraw()}});
+strip.addEventListener('click',e=>{const d=e.target.closest('[data-dial]');if(d){dialK=d.dataset.dial;dialX=0;stripDraw()}});
 const dialSet=(D,v)=>{const s=D.snap,m=Math.round(v/s)*s;D.set(D.mag===0&&Math.abs(v)<s*1.5?0:m)};
-function dialBy(D,n){const v=D.get();dialSet(D,Math.round((v+n*D.step)/D.step)*D.step);dialX-=n*10;dialShow();buzz(5);wake()}
-strip.addEventListener('pointerdown',e=>{
-  const q=e.target.closest('.dial'),b=e.target.closest('[data-step]'),k=e.target.closest('.dl')?.dataset.k,D=DIAL[k];if(!D||e.button>0||rec&&!strip.classList.contains('cam'))return;if(playing)setPlay(false);
+function dialBy(D,n){const v=D.get();if(rec)recDial(D,(rec.g&&D===DIAL.f?rec.g.f:v)+n*D.step);else dialSet(D,Math.round((v+n*D.step)/D.step)*D.step);dialX-=n*10;dialShow();buzz(5);wake()}
+for(const box of[strip,sticks])box.addEventListener('pointerdown',e=>{
+  const w=e.target.closest('[data-nud]');if(w&&!e.button&&!rep){if(playing)setPlay(false);return hold(e,()=>nudgeBy(w.dataset.nud),()=>commit())}
+  const q=e.target.closest('.dial'),b=e.target.closest('[data-step]'),k=e.target.closest('.dl')?.dataset.k,D=DIAL[k];if(!D||e.button>0||rec&&!rec.cam)return;if(playing)setPlay(false);
   if(q){dialD={D,id:e.pointerId,x:e.clientX,v:D.get(),was:null,x0:dialX};try{q.setPointerCapture(e.pointerId)}catch{}}
   else if(b)hold(e,()=>dialBy(D,+b.dataset.step),()=>{if(rec)return;rep=null;commit()});
 });
@@ -3038,7 +3099,7 @@ function recStart(id=sel,from=t){
 function recView(o){place(t);const p=V(...evalObj(o,t).p),s=p.clone().setY(p.y+.9).project(vcam),f=V(0,0,-1).applyQuaternion(vcam.quaternion);if(s.z>1||Math.abs(s.x)>.8||Math.abs(s.y)>.75||f.y>-.34||vcam.position.distanceTo(p)>32){const d=vcam.position.clone().sub(orbit.target).setY(0);if(d.length()<.1)d.set(-.4,0,1);d.normalize().multiplyScalar(10);orbit.target.copy(p);vcam.position.copy(p).add(d).add(V(0,9,0));orbit.update()}}
 function recUI(){ // built once per recording: replacing a button under a finger would lose the tap
   const g=rec,o=get(g.id),b=recBox.querySelector('.say button');recBox.hidden=false;recBox.className=g.run?'run':'';
-  if(g.n===3&&!g.run){recBox.style.setProperty('--u',0);recBox.innerHTML=`<div class="tm"></div><div class="num">3</div><div class="touch" hidden></div><div class="say"><span>${g.phone?'Hold your phone up like a camera':g.walk?'Get ready to walk.':g.cam?`Get ready to move the camera. ${CAMDRAG[camDrag][0]} is on.`:`Get ready. ${esc(label(o))} follows your finger.`}</span><button data-act="recCancel">Cancel</button></div>`;return}
+  if(g.n===3&&!g.run){recBox.style.setProperty('--u',0);recBox.innerHTML=`<div class="tm"></div><div class="num">3</div><div class="touch" hidden></div><div class="say"><span>${g.phone?'Hold your phone up like a camera':g.walk?'Get ready to walk.':g.cam?mob()?'Get ready. Move the camera with the thumb sticks.':`Get ready to move the camera. ${CAMDRAG[camDrag][0]} is on.`:`Get ready. ${esc(label(o))} follows your finger.`}</span><button data-act="recCancel">Cancel</button></div>`;return}
   recBox.querySelector('.num').textContent=g.run?'':g.n;if(g.run){recBox.querySelector('.say span').textContent=g.walk?'Recording. Walk and look around.':g.cam?'Recording. Move the camera.':'Recording. Let go to finish.';b.textContent='Finish';b.dataset.act='recDone';b.className='go'}
 }
 function recDown(e){if(rec.done||e.button>0)return;try{cv.setPointerCapture(e.pointerId)}catch{}if(rec.cam){if(fingers.size<2)fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})}else if(!rec.fin)rec.fin={id:e.pointerId,x:e.clientX,y:e.clientY};recMark()}
@@ -3131,25 +3192,196 @@ $('panel').addEventListener('pointerdown',e=>{
   hold(e,()=>{const v=Math.round((parseFloat(n.value)||0)/st+ +b.dataset.num)*st;n.value=+clamp(v,n.min===''?-1e4:+n.min,n.max===''?1e4:+n.max).toFixed(3);if(live)field(n,false);buzz(5);wake()},()=>field(n,true));
 });
 
-/* --- sheets: drag the handle to resize, pull down to close --- */
-$('side').addEventListener('pointerdown',e=>{
-  if(!mob()||e.button>0||!e.target.closest('.grab,#tabs'))return;const s=$('side'),h=s.offsetHeight,y=e.clientY,room=view.offsetHeight,wide=getComputedStyle(document.body).gridTemplateColumns.split(' ').length>1;let on=false,d=0;
-  const mv=x=>{if(x.pointerId!==e.pointerId)return;d=x.clientY-y;if(!on&&Math.abs(d)<6)return;on=true;d=wide?Math.max(0,d):clamp(d,Math.min(0,140-room),h-40);s.style.marginTop=d+'px'},up=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])removeEventListener(n,up);s.style.marginTop='';if(!on)return;const v=h-d;eatClick=performance.now();
-    if(d>0&&(v<170||wide&&d>70)){document.documentElement.style.removeProperty('--sheet');ACT.closeSheet()}else if(!wide)document.documentElement.style.setProperty('--sheet',v+'px')};
-  addEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])addEventListener(n,up);
-});
-let eatClick=0;document.addEventListener('click',e=>{if(performance.now()-eatClick<250&&e.target.closest('#side,#add,dialog.up')){e.stopPropagation();e.preventDefault()}},true);
-const pullDown=(box,close)=>box.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab,.qhead h2')||e.button>0)return;const y=e.clientY;let d=0;const mv=x=>{if(x.pointerId!==e.pointerId)return;d=Math.max(0,x.clientY-y);box.style.transform=`translateY(${d}px)`},up=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])removeEventListener(n,up);box.style.transform='';if(d>8)eatClick=performance.now();if(d>80)close()};addEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])addEventListener(n,up)});
+/* --- sheets: pull down to close --- */
+let eatClick=0;document.addEventListener('click',e=>{if(performance.now()-eatClick<250&&e.target.closest('#side,#add,#time,#deck,dialog.up')){e.stopPropagation();e.preventDefault()}},true);
+const pullDown=(box,close)=>box.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab,.qhead h2,.phead h2')||e.button>0)return;const y=e.clientY;let d=0;const mv=x=>{if(x.pointerId!==e.pointerId)return;d=Math.max(0,x.clientY-y);box.style.transform=`translateY(${d}px)`},up=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])removeEventListener(n,up);box.style.transform='';if(d>8)eatClick=performance.now();if(d>80)close()};addEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])addEventListener(n,up)});
 pullDown($('dlg'),()=>$('dlg').close());pullDown($('add'),()=>$('add').hidden=true);
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&$('dlg').classList.contains('up')&&!exporting)$('dlg').close()});
 const upSheet=h=>{dialog('<div class="grab"></div>'+h);$('dlg').classList.add('up');$('dlg').scrollTop=0};
 function moreSheet(){
-  const o=get(sel),b=(a,v,i,l,on)=>`<button data-act="run" data-v="${a}|${v}"${on?' class="on"':''}>${I(i)}${l}</button>`;let h;
-  if(!o)h=[b('sec','scene:Length','edit','Length'),b('sec','scene:Light','sun','Light'),b('sec','scene:','box','Everything'),b('board','','grid','Scenes'),b('scenes','','world','Worlds'),b('keep','','lift','Save world'),b('terrain','','land','Shape land'),b('selectMore','','group','Select several',addMode),b('measure','','ruler','Measure',measure),b('cut','','cut','New shot'),b('sec','camera:Shots','edit','Edit shots'),b('focus','','focus','Show all'),b('snap','','snap','Snap to grid',snap),...(hi<hist.length-1?[b('redo','','redo','Redo')]:[]),b('coach','','person','Show me how'),b('help','','lens','Help')];
-  else if(isCam(o))h=[b('view',mode==='cam'?'free':'cam','cam',mode==='cam'?'Step outside':'Look through'),b('sec','camera:Move','mWalk','Moves'),b('sec','camera:Lens','lens','Lens'),b('sec','camera:Tracking','track','Follow'),b('record','','mRec','Record'),...(mode==='cam'?[]:[b('tool','move','move','Shift',tool==='move'),b('tool','rot','rot','Turn',tool==='rot')]),b('cut','','cut','New shot'),b('reverse','','rot','Reverse angle'),b('sec','camera:Shots','edit','Edit shots'),b('key','','key',keyHere()?'Remove key':'Set key'),b('dup','','dup','Copy'),b('del','','del','Delete')];
-  else h=[...(isP(o)?[b('sec','object:Action','person','Action'),b('sec','object:Walk style','mStyle','Walk style')]:[]),b('record','','mRec','Record'),b('path','','path',isP(o)?'Walk path':'Path'),b('tool','rot','rot','Turn',tool==='rot'),b('tool','lift','lift','Raise',tool==='lift'),...(KINDS[o.kind].fix?[]:[b('tool','scale',isP(o)?'mTall':'scale',isP(o)?'Height':'Size',tool==='scale')]),b('sec','object:','edit','Edit all'),b('selectMore','','group','Select more',addMode),...(picked().length>1?[b(grouped()?'ungroup':'group','','group',grouped()?'Ungroup':'Group'),b('saveOwn','','made','Save object')]:o.kind==='made'?[b('saveOwn','','made','Save object'),b('apart','','box','Break apart')]:[]),b('sec','object:Travels','track','Travels with'),b('measure','','ruler','Measure',measure),b('drop','','mDown','To floor'),b('focus','','focus','Zoom to'),b('snap','','snap','Snap to grid',snap),b('dup','','dup','Copy'),b('del','','del','Delete')];
-  upSheet(`<div class="qhead"><h2>${o?esc(label(o)):'More'}</h2></div><div class="mtiles">${h.join('')}</div>`);
+  const o=get(sel),many=picked().length>1,b=(a,v,i,l,on)=>`<button data-act="run" data-v="${a}|${v}"${on?' class="on"':''}>${I(i)}${l}</button>`,fix=o&&KINDS[o.kind]?.fix;let h;
+  if(!o)h=[['Make',[b('quick','','mQuick','Quick shot'),b('cut','','cut','New shot'),b('terrain','','land','Shape land'),b('selectMore','','group','Select several',addMode)]],
+    ['This scene',[b('sec','scene:Light','sun','Light'),b('sec','scene:Film','mFull','Film look'),b('sec','scene:Length','edit','Length'),b('sec','scene:','box','Everything'),b('sec','camera:Shots','cut','Edit shots')]],
+    ['Worlds',[b('board','','grid','Scenes'),b('scenes','','world','All worlds'),b('keep','','lift','Save world'),b('save','','mDown','Save file')]],
+    ['View',[b('focus','','focus','Show all'),b('view','top','mDown','From above'),b('preview','','play','Watch it'),b('measure','','ruler','Measure',measure),b('snap','','snap','Snap to grid',snap),b('sticks','','look','Thumb sticks',!document.body.classList.contains('nostick'))]],
+    ['Help',[b('coach','','person','Show me how'),b('help','','lens','Help')]]];
+  else if(isCam(o)&&!many)h=[['Move the camera',[b('sec','camera:Move','mWalk','Ready moves'),b('record','','mRec','Film by hand'),b('walk','','walk','Walk'),b('path','','path','Path'),b('sec','camera:Tracking','track','Follow'),b('sec','camera:Lens','lens','Lens'),b('reverse','','rot','Other side'),b('key','','key',keyHere()?'Remove spot':'Save spot')]],
+    ...(mode==='cam'?[['Dragging the picture',Object.entries(CAMDRAG).map(([k,[l,i]])=>b('camDrag',k,i,l,k===camDrag))]]:[]),
+    ['Shot',[b('cut','','cut','New shot'),b('sec','camera:Shots','edit','Edit shots'),b('thirds','','grid','Thirds guides',thirds),b('dup','','dup','Copy camera'),b('del','','del','Delete')]]];
+  else h=[[isP(o)&&!many?'Make them move':'Make it move',[...(isP(o)?[b('sec','object:Action','person','Action'),b('sec','object:Walk style','mStyle','Walk style')]:[]),...(fix?[]:[b('path','','path',isP(o)?'Walk path':'Path'),b('record','','mRec','Record'),b('sec','object:Travels','track','Travels with')]),b('key','','key',keyHere()?'Remove spot':'Save spot')]],
+    ['Place it',[b('tool','rot','rot','Turn',tool==='rot'),b('tool','lift','lift','Raise',tool==='lift'),...(fix?[]:[b('tool','scale',isP(o)?'mTall':'scale',isP(o)?'Height':'Size',tool==='scale'),b('drop','','mDown','To floor')]),b('snap','','snap','Snap to grid',snap),b('measure','','ruler','Measure',measure),b('focus','','focus','Zoom to')]],
+    ['More',[b('sec','object:','edit','All settings'),b('selectMore','','group','Select more',addMode),...(many?[b(grouped()?'ungroup':'group','','group',grouped()?'Ungroup':'Group'),b('saveOwn','','made','Save object')]:o.kind==='made'?[b('saveOwn','','made','Save object'),b('apart','','box','Break apart')]:[]),b('dup','','dup','Copy'),b('del','','del','Delete')]]];
+  upSheet(`<div class="qhead"><h2>${many?`${picked().length} selected`:o?esc(label(o)):'More'}</h2><button class="bare" data-act="closeDlg" aria-label="Close">${I('mClose')}</button></div>${h.map(([t,L])=>`<h3>${t}</h3><div class="mtiles">${L.join('')}</div>`).join('')}`);
 }
+
+/* ---------- phone: the deck, thumb sticks, placing, the turn ring ---------- */
+/* how much of the view is covered, and where the sticks go */
+const onSide=matchMedia('(max-height:520px) and (orientation:landscape)');
+let deckH=130;
+function covered(){
+  const B=document.body,S=B.style;if(!mob()||foot||pv){Object.assign(insTo,{t:0,r:0,b:0,l:0});Object.assign(ins,insTo);wake();return}
+  const w=innerWidth,h=innerHeight;let b=0,r=0;for(const e of[deck,$('time'),$('side'),$('lbar')]){const q=e.getBoundingClientRect();if(!q.width)continue;const H2=e.offsetHeight;if(q.width<w*.75)r=Math.max(r,q.width);else b=Math.max(b,H2)}
+  if(deck.className==='idle'&&deck.offsetHeight)deckH=deck.offsetHeight;
+  S.setProperty('--bot',b+'px');S.setProperty('--rgt',r+'px');const hd=document.querySelector('header').getBoundingClientRect(),st=sticks.offsetHeight?sticks.querySelector('.stk').offsetHeight:0,up=mode!=='cam'&&(deck.offsetHeight||document.body.classList.contains('picking'))?deckH+st*.6:b+(mode!=='cam'&&!onSide.matches?st*.6:0); // picking something must not nudge the view
+  const to={t:hd.width?hd.bottom+4:$('pathbar').hidden&&!rec?8:70,r,b:up,l:0};if(mode==='cam'&&st){if(onSide.matches){to.l=st+24;to.r=st+24+r}else to.b+=st+20}
+  Object.assign(insTo,to);wake();
+}
+const measureSoon=()=>requestAnimationFrame(covered);
+{const R=new ResizeObserver(measureSoon);for(const e of[deck,$('time'),$('side'),$('lbar'),document.querySelector('header'),view])R.observe(e);new MutationObserver(measureSoon).observe(document.body,{attributes:true,attributeFilter:['class']});MQ.addEventListener('change',()=>{document.body.classList.remove('tl','cam');measureSoon()})}
+
+/* the play strip: a thin line for the whole scene, with the cuts and the saved spots of whatever you are working on */
+const psBox=$('ps'),psScrub=psBox.querySelector('.scrub');let psI='',psK='';
+function psDraw(){
+  if(!mob())return;const i=I(playing?'pause':'play'),b=psBox.firstElementChild;if(psI!==i){psI=b.innerHTML=i;b.setAttribute('aria-label',playing?'Pause':'Play')}
+  psScrub.style.setProperty('--u',t/doc.dur);const s=`${t.toFixed(1)} / ${+doc.dur.toFixed(1)} s`,o=psBox.lastElementChild;if(o.textContent!==s){o.textContent=s;psScrub.setAttribute('aria-valuetext',s)}
+  if(playing&&mode==='cam'&&shotAt(t)!==+deck.dataset.shot)refresh();
+}
+function psMarks(){const o=get(sel)||mode==='cam'&&liveCam(),at=v=>`style="left:${rnd(v/doc.dur*100)}%"`,h=doc.cuts.slice(1).map(c=>`<i class="c" ${at(c.t)}></i>`).join('')+(o?.keys||[]).filter(k=>k.t<=doc.dur+.01).map(k=>`<i ${at(k.t)}></i>`).join('');if(h!==psK)$('pk').innerHTML=psK=h}
+{let id=null;const go=e=>{const b=psScrub.getBoundingClientRect(),o=get(sel)||mode==='cam'&&liveCam();let v=clamp((e.clientX-b.left)/b.width,0,1)*doc.dur,d=9/b.width*doc.dur;for(const x of[0,doc.dur,...doc.cuts.map(c=>c.t),...(o?.keys||[]).map(k=>k.t)])if(Math.abs(x-v)<d){d=Math.abs(x-v);v=x}seek(v)};
+  psScrub.addEventListener('pointerdown',e=>{if(e.button>0||id!==null)return;id=e.pointerId;if(playing)setPlay(false);selKey=null;try{psScrub.setPointerCapture(id)}catch{}go(e)});
+  psScrub.addEventListener('pointermove',e=>{if(e.pointerId===id)go(e)});for(const n of['pointerup','pointercancel'])psScrub.addEventListener(n,e=>{if(e.pointerId===id){id=null;refresh()}});
+  psScrub.addEventListener('keydown',e=>{const n={ArrowLeft:-1,ArrowRight:1}[e.key];if(n){e.preventDefault();e.stopPropagation();seek(t+n*.25);refresh()}})}
+
+/* what the deck shows: nothing picked, something picked, or the camera */
+const HINT={move:'Drag to move',rot:'Drag the ring or the ruler',lift:'Drag the ruler up or down',scale:'Drag the ruler for size'};
+function capSay(){const on=mob()&&mode==='cam'&&!pathing&&!placing&&!playing&&!rec&&(H-ins.t-ins.b-frameRect.h)/2>34;camcap.hidden=!on;if(on){const s=CAMDRAG[camDrag][2];if(camcap.textContent!==s)camcap.textContent=s;camcap.style.bottom=(onSide.matches?0:ins.b)+8+'px'}}
+function deckDraw(){
+  const o=get(sel),L=picked(),many=L.length>1,cam=mode==='cam',kind=o&&!(cam&&isCam(o))||addMode?'thing':cam?'cam':'idle',fix=o&&KINDS[o.kind]?.fix;
+  document.body.classList.toggle('cam',cam);deck.className=kind;deck.dataset.shot=shotAt(t);sticks.querySelector('[data-stk=look] i').textContent=cam?'Turn':'Look';
+  const B=(a,v,i,l,on)=>`<button data-act="${a}" data-v="${v}"${on?' class="on" aria-pressed="true"':a==='record'?' class="rec"':''}>${I(i)}${l}</button>`,T=(v,i,l)=>B('tool',v,i,l,tool===v),more=B('more','','mMore','More');let h,d='';
+  if(kind==='idle')h=[B('addMenu','','plus','Add'),B('view','cam','cam','Camera'),B('timeline','','mTime','Timeline'),B('walk','','walk','Walk'),more];
+  else if(kind==='cam'){h=[B('key','','key',keyHere()?'Remove spot':'Save spot'),B('record','','mRec','Film'),B('sec','camera:Move','mWalk','Moves'),B('timeline','','mTime','Timeline'),more];
+    d=`<div class="shs" role="group" aria-label="Shots">${doc.cuts.map((c,i)=>`<button data-act="goShot" data-v="${i}"${shotAt(t)===i?' class="on" aria-pressed="true"':''}>Shot ${i+1}</button>`).join('')}<button data-act="cut">${I('plus')}New shot</button></div>`}
+  else{
+    if(!o)h=[more];
+    else if(isCam(o)&&!many)h=[B('camOpen','','cam','Look through'),T('move','move','Move'),T('rot','rot','Turn'),B('sec','camera:Move','mWalk','Moves'),more];
+    else if(many)h=[T('move','move','Move'),T('rot','rot','Turn'),T('lift','lift','Raise'),grouped()?B('ungroup','','group','Ungroup'):B('group','','group','Group'),more];
+    else if(isP(o))h=[T('move','move','Move'),T('rot','rot','Turn'),B('path','','path','Walk path'),B('sec','object:Action','person','Action'),more];
+    else if(fix)h=[T('rot','rot','Turn'),T('lift','lift','Raise'),B('sec','object:','edit','Settings'),more];
+    else h=[T('move','move','Move'),T('rot','rot','Turn'),T('lift','lift','Raise'),T('scale','scale','Size'),more];
+    const say=addMode?'Tap things to add them':o.lock?'Locked':fix&&tool==='move'?'Turn it, or open Settings':isCam(o)&&!many?tool==='move'?'Drag the arrows to move':'Drag the ruler':HINT[tool]||HINT.move;
+    d=`<button class="nm" ${o&&!many?`data-act="sec" data-v="${isCam(o)?'camera':'object'}:" aria-label="Settings for ${esc(label(o))}"`:''}><span class="dot" style="background:${o&&!isCam(o)?COLORS[o.color]:'#abb5b3'}"></span><span><em>${many?`${L.length} selected`:o?esc(label(o)):'Select several'}</em><small>${say}</small></span></button>${o?`<button class="ic" data-act="dup" aria-label="Copy">${I('dup')}</button><button class="ic danger" data-act="del" aria-label="Delete">${I('del')}</button>`:''}<button class="go" data-act="done">Done</button>`;
+  }
+  if($('dock')._h!==(h=h.join('')))$('dock').innerHTML=$('dock')._h=h;if($('dhead')._h!==d){const x=$('dhead').querySelector('.shs')?.scrollLeft||0;$('dhead').innerHTML=$('dhead')._h=d;const s=$('dhead').querySelector('.shs');if(s){s.scrollLeft=x;const on=s.querySelector('.on');if(on&&(on.offsetLeft<s.scrollLeft||on.offsetLeft+on.offsetWidth>s.scrollLeft+s.clientWidth))s.scrollLeft=on.offsetLeft-20}}
+  /* under the open timeline */
+  const q=selKey?.tap&&keyItem(),b=(a,v,i,l)=>`<button data-act="${a}" data-v="${v}">${I(i)}${l}</button>`,k=q?[b('nudge',-1,'back','Earlier'),b('nudge',1,'next','Later'),b('delKey','','del',selKey.k==='act'?'Remove action':'Remove spot')]:[b('cut','','cut','New shot here'),o&&isP(o)?b('sec','object:Action','person','Add an action'):b('sec','scene:Length','edit','Scene length')];
+  if($('tacts')._h!==k.join(''))$('tacts').innerHTML=$('tacts')._h=k.join('');
+  const wn=doc.scenes.length>1?nowScene().name:doc.name,s=$('bscenes').firstElementChild;if(s.textContent!==wn)s.textContent=wn;$('bscenes').setAttribute('aria-label',`${wn}. Scenes and worlds`);
+  psMarks();psDraw();zoomSay();
+}
+
+/* --- thumb sticks: left moves, right looks. The same two in the free view and in the camera --- */
+const stk={move:{x:0,y:0},look:{x:0,y:0},up:0,rig:null,on:false},hands=new Map();
+const zoomSay=()=>{if(mode==='cam'){const b=sticks.querySelector('.dial'),v=DIAL.f.get();b.firstElementChild.textContent=DIAL.f.say(v);b.setAttribute('aria-valuenow',Math.round(v));b.setAttribute('aria-valuetext',DIAL.f.say(v))}};
+function stickPut(k,x,y){const e=sticks.querySelector(`[data-stk=${k}]`),m=Math.hypot(x,y);if(m>1){x/=m;y/=m}Object.assign(stk[k],m<.08?{x:0,y:0}:{x,y});e.firstElementChild.style.transform=x||y?`translate(${x*32}px,${y*32}px)`:'';e.classList.toggle('on',!!m)}
+sticks.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;const b=e.target.closest('[data-up]'),k=e.target.closest('.stk');if(!b&&!k)return;e.preventDefault();document.activeElement?.blur?.();if(coach?.i<0)coachEnd();$('add').hidden=true;
+  try{(b||k).setPointerCapture(e.pointerId)}catch{}
+  if(b){stk.up=+b.dataset.up;b.classList.add('on');hands.set(e.pointerId,{b})}else{const q=k.getBoundingClientRect();if([...hands.values()].some(h=>h.k===k.dataset.stk))return;hands.set(e.pointerId,{k:k.dataset.stk,x:q.left+q.width/2,y:q.top+q.height/2,r:q.width/2-14});k.classList.add('on');stickMove(e)}
+  buzz(5);wake();
+});
+function stickMove(e){const h=hands.get(e.pointerId);if(h?.k)stickPut(h.k,(e.clientX-h.x)/h.r,(e.clientY-h.y)/h.r)}
+addEventListener('pointermove',stickMove);
+function stickDrop(id){for(const[i,h]of[...hands])if(id===undefined||i===id){hands.delete(i);if(h.k)stickPut(h.k,0,0);else{stk.up=0;h.b.classList.remove('on')}}if(!hands.size&&stk.on)stickRest()}
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(hands.has(e.pointerId))stickDrop(e.pointerId)});addEventListener('blur',()=>stickDrop());
+function stickRest(){ // the thumbs are off: keep what was framed, or give the finger something sensible to circle around
+  stk.on=false;const g=stk.rig;stk.rig=null;if(rec)return;
+  if(mode==='cam'){if(g?.dirty){coachSeen.rig=true;commit()}return}
+  const p=vcam.position,f=V(0,0,-1).applyQuaternion(vcam.quaternion),R=p.distanceTo(orbit.target);ray.set(p,f);const h=ray.intersectObjects(doc.objs.filter(o=>!o.hidden&&!isCam(o)).map(o=>nodes.get(o.id)?.root).filter(Boolean),true).find(h=>h.object.isMesh),q=rayLand(ray.ray),d=Math.min(h?.distance??1/0,q?q.distanceTo(p):1/0);
+  orbit.target.copy(p).addScaledVector(f,d<Math.max(80,R*2)?Math.max(NEAR,d):clamp(R,3,40));coachSeen.orbit=true;wake();
+}
+function stickTick(dt){
+  const m=stk.move,l=stk.look;if(!hands.size||!(m.x||m.y||l.x||l.y||stk.up))return;if(!mob()||foot||pv||exporting)return stickDrop();stk.on=true;
+  const c=v=>v*Math.abs(v)**.8,mx=c(m.x),my=c(m.y),lx=c(l.x),ly=c(l.y),turn=lx||ly;
+  if(mode==='cam'){
+    const o=rec?get(rec.id):liveCam();if(o.lock){lockedMsg(o);return stickDrop()}if(!rec&&playing)setPlay(false);
+    let g=rec?rec.g:stk.rig;if(!g||!rec&&(g.c!==o||o.look&&!g.aimed)){const was=g?.dirty;g=stk.rig=rigStart(o);g.dirty=was}
+    const w=clamp(vfov(g.f,ASPECT[doc.aspect])*1.5,.12,1.4),v=clamp(g.D*.75,1.4,40)*dt;if(turn){g.y-=lx*w*dt;g.x=clamp(g.x-ly*w*.8*dt,-1.5,1.5);g.aimed=true}
+    g.p.add(V(C(g.y)*mx-S(g.y)*-my,stk.up*.6,-S(g.y)*mx-C(g.y)*-my).multiplyScalar(v));g.p.y=Math.max(g.p.y,groundY(g.p.x,g.p.z)+.08);if(rec)rec.go=1;else rigWrite(g);
+  }else{
+    const p=vcam.position,e=new THREE.Euler().setFromQuaternion(vcam.quaternion,'YXZ'),R=p.distanceTo(orbit.target),v=clamp(Math.max(R*.7,(p.y-groundY(p.x,p.z))*1.1),2.4,260)*dt,q=p.clone().add(V(C(e.y)*mx-S(e.y)*-my,stk.up*.6,-S(e.y)*mx-C(e.y)*-my).multiplyScalar(v));
+    q.x=clamp(q.x,-REACH,REACH);q.z=clamp(q.z,-REACH,REACH);q.y=Math.max(q.y,groundY(q.x,q.z)+.3);const y=e.y-lx*1.7*dt,x=turn?clamp(e.x-ly*1.2*dt,-1.5,1.3):e.x;
+    if(turn)vcam.quaternion.copy(quat([x,y,0]));p.copy(q);orbit.target.copy(p).addScaledVector(V(0,0,-1).applyQuaternion(vcam.quaternion),R);orbit.maxPolarAngle=clamp(PI/2+x+.02,PI*.495,PI*.96);
+  }
+  wake();
+}
+
+/* --- placing: choose a thing, then tap where it goes. On top of something counts too, so blocks can be stacked --- */
+let placing=null;
+function placeStart(l,run){placing={run};document.body.classList.remove('sheet');document.body.classList.add('picking');sel=0;extra.clear();selKey=null;$('placemsg').textContent=`Tap where to put the ${l.toLowerCase()}`;$('placebar').hidden=false;touch();refresh();measureSoon()}
+function placeEnd(){placing=null;document.body.classList.remove('picking');$('placebar').hidden=true;refresh();measureSoon()}
+function placeTap(e){
+  cast(e);const L=doc.objs.filter(o=>!o.hidden&&!isCam(o)&&!isP(o)&&!KINDS[o.kind].fix).map(o=>nodes.get(o.id)?.root).filter(Boolean),g=rayLand(ray.ray),h=ray.intersectObjects(L,true).find(h=>h.object.isMesh);let p=g;
+  if(h&&(!g||h.distance<g.distanceTo(ray.ray.origin))){const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):V(0,1,0);p=h.point.clone();if(n.y<.6){n.y=0;p.addScaledVector(n.normalize(),.5);p.y=groundY(p.x,p.z)}}
+  if(!p||p.distanceTo(ray.ray.origin)>1500)return toast('Tap on the ground');const s=v=>rnd(snap?Math.round(v*4)/4:v),x=s(p.x),z=s(p.z),run=placing.run;
+  spotAt=[x,rnd(h&&p.y>groundY(x,z)+.02?p.y:groundY(x,z)),z];placeEnd();tool='move';try{run()}finally{spotAt=null}buzz(12);
+}
+view.insertAdjacentHTML('beforeend','<div id="placebar" class="pbar" hidden><span id="placemsg"></span><button data-act="placeCancel">Cancel</button></div>');
+/* pictures of the things themselves, drawn one at a time the first time the list opens */
+const KCAT={person:'People',animal:'People',car:'Vehicles',boat:'Vehicles',raft:'Vehicles',wall:'Buildings',door:'Buildings',window:'Buildings',stairs:'Buildings',building:'Buildings',platform:'Buildings',table:'Furniture',chair:'Furniture',sofa:'Furniture',bed:'Furniture',craft:'Furniture',box:'Shapes',post:'Shapes',ball:'Shapes',ramp:'Shapes'},kpics=new Map();let kcat='All';
+const catOf=k=>KCAT[k]||'Nature';
+function kindPic(k){
+  const w=240,h=180,sc=new THREE.Scene(),o=mk({next:1,objs:[]},k),m=M(COLORS[o.color]||'#9aa3a6'),root=KINDS[k].b(m,o),cam=new THREE.PerspectiveCamera(26,w/h,.05,2000),L=new THREE.DirectionalLight('#fff3dd',2.3);sc.add(root,new THREE.HemisphereLight('#dfe9f2','#6b6a5e',1.7),L);root.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(root),c=b.getCenter(V()),R=b.getSize(V()).length()/2,dir=V(.62,.42,1).normalize();cam.position.copy(c).addScaledVector(dir,R/Math.sin(13*DEG)*.93);cam.lookAt(c);L.position.copy(c).add(V(-R,R*2,R*1.6));L.target.position.copy(c);sc.add(L.target);
+  const T=new THREE.WebGLRenderTarget(w,h,{samples:4}),px=new Uint8Array(w*h*4),cl=renderer.getClearColor(new THREE.Color()),al=renderer.getClearAlpha(),sh=renderer.shadowMap.enabled;let u='';
+  try{renderer.shadowMap.autoUpdate=false;renderer.setScissorTest(false);renderer.setRenderTarget(T);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);renderer.readRenderTargetPixels(T,0,0,w,h,px);
+    const q=document.createElement('canvas');q.width=w;q.height=h;const x=q.getContext('2d'),D=x.createImageData(w,h);for(let y=0;y<h;y++)for(let i=0;i<w;i++){const a=((h-1-y)*w+i)*4,z=(y*w+i)*4,A=px[a+3]/255||1;for(let j=0;j<3;j++){const v=Math.min(1,px[a+j]/255/A);D.data[z+j]=255*(v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055)}D.data[z+3]=px[a+3]}x.putImageData(D,0,0);u=q.toDataURL('image/png')}
+  finally{renderer.setRenderTarget(null);renderer.setClearColor(cl,al);renderer.shadowMap.autoUpdate=true;T.dispose();drop(root);wake()}return u;
+}
+function addPics(){if($('add').hidden||!mob())return;const e=[...$('add').querySelectorAll('.pic[data-k]')].find(e=>!e.closest('[hidden]'));if(!e)return;const k=e.dataset.k;delete e.dataset.k;e.removeAttribute('data-k');try{const u=kpics.get(k)||kindPic(k);kpics.set(k,u);const im=new Image();im.alt='';im.src=u;e.replaceChildren(im)}catch(x){console.error(x)}setTimeout(addPics,24)}
+function addDraw(){ // the same tiles as on a computer, dressed with pictures and sorted into kinds
+  const A=$('add'),m=mob();if(m&&!A.dataset.p){A.dataset.p=1;for(const b of A.querySelectorAll('.tiles [data-act=add]')){const s=b.querySelector('svg.i'),p=el('span',{className:'pic'});if(!KINDS[b.dataset.v].fix)p.dataset.k=b.dataset.v;s.replaceWith(p);p.append(s)}}
+  const own=ownObjects().length,cats=['All','People','Buildings','Nature','Vehicles','Furniture','Shapes','Mine'];$('acats').innerHTML=cats.map(c=>`<button data-act="addCat" data-v="${c}"${c===kcat?' class="on" aria-pressed="true"':''}>${c}</button>`).join('');
+  for(const b of A.querySelectorAll('.tiles [data-act=add]'))b.hidden=m&&kcat!=='All'&&catOf(b.dataset.v)!==kcat;$('ownobj').hidden=m&&(kcat==='All'?!own:kcat!=='Mine');
+  for(const g of A.querySelectorAll('.tiles:not(.own)')){g.hidden=![...g.children].some(b=>!b.hidden);if(g.previousElementSibling?.matches('h2'))g.previousElementSibling.hidden=g.hidden||m&&kcat!=='All'}
+  if(m)setTimeout(addPics,220);
+}
+
+/* --- the ring at someone's feet: pull the handle round to turn them --- */
+const ring=(()=>{const g=new THREE.Group(),m=c=>new THREE.MeshBasicMaterial({color:c,depthTest:false,transparent:true,fog:false,toneMapped:false}),a=new THREE.Mesh(new THREE.TorusGeometry(1,.03,8,72).rotateX(PI/2),m('#ffa24d')),b=new THREE.Mesh(new THREE.SphereGeometry(.19,20,14),m('#fff')),c=new THREE.Mesh(new THREE.SphereGeometry(.145,20,14),m('#ffa24d'));b.position.z=c.position.z=1;a.renderOrder=11;b.renderOrder=12;c.renderOrder=13;for(const x of[a,b,c])x.raycast=()=>{};g.add(a,b,c);g.visible=false;helpers.add(g);return g})();let ringD=null;
+function ringSet(){
+  const o=get(sel),n=nodes.get(sel);ring.visible=!!(mob()&&o&&n&&!isCam(o)&&!KINDS[o.kind].fix&&mode!=='cam'&&picked().length===1&&(tool==='move'||tool==='rot')&&!playing&&!pathing&&!placing&&!rec&&!brush.on&&!foot&&!o.hidden&&!o.lock);if(!ring.visible)return;
+  const p=n.root.position,d=dim(o),s=n.root.scale,R=clamp(Math.hypot(d[0]*s.x,d[2]*s.z)/2+.3,vcam.position.distanceTo(p)*.075,60);ring.position.set(p.x,p.y+.04,p.z);ring.rotation.y=n.root.rotation.y;ring.scale.setScalar(R);
+  const k=clamp(vcam.position.distanceTo(p)*.075/R,.05,1);for(const x of ring.children.slice(1))x.scale.setScalar(k);
+}
+const ringAt=()=>{const y=ring.rotation.y,q=ring.position.clone().add(V(S(y),0,C(y)).multiplyScalar(ring.scale.x)).project(vcam);return q.z>1?null:[(q.x+1)*W/2,(1-q.y)*H/2]};
+view.addEventListener('pointerdown',e=>{
+  if(e.target!==cv||e.button>0||!ring.visible||!e.isPrimary)return;ringSet();const q=ringAt(),b=cv.getBoundingClientRect();if(!q||Math.hypot(e.clientX-b.left-q[0],e.clientY-b.top-q[1])>30)return;
+  e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch{}ringD={id:e.pointerId,was:null,on:false,plane:new THREE.Plane(V(0,1,0),-ring.position.y)};
+},true);
+addEventListener('pointermove',e=>{
+  if(ringD?.id!==e.pointerId)return;const o=get(sel);if(!o)return;cast(e);if(!ray.ray.intersectPlane(ringD.plane,hit3))return;const a=Math.atan2(hit3.x-ring.position.x,hit3.z-ring.position.z),k=(snap?15:5)*DEG,now=evalObj(o,t).r[1],v=near(Math.round(a/k)*k,now);
+  if(Math.abs(v-now)>1e-3){ringD.on=true;objTurn(1,v);buzz(4);dialShow()}wake();
+});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(ringD?.id!==e.pointerId)return;const on=ringD.on;ringD=null;if(on)commit()});
+
+/* small steps for exact placing, along the walls of the world as you see them */
+function nudgeBy(d){const L=movable();if(!L.length)return;const y=Math.round(new THREE.Euler().setFromQuaternion(vcam.quaternion,'YXZ').y/(PI/2))*PI/2,k=snap?.25:.1,[x,z]={l:[-k,0],r:[k,0],f:[0,-k],b:[0,k]}[d];xfApply(xfStart(L),{d:V(C(y)*x+S(y)*z,0,-S(y)*x+C(y)*z)});buzz(5);wake()}
+/* the dials for several things at once count from where they were */
+let gang=null;const gangOf=()=>{const k=picked().map(o=>o.id).join()+hi+'|'+t;if(gang?.k!==k)gang={k,X:xfStart(movable()),yaw:0,up:0,size:1};return gang},gangGo=()=>{const g=gang;xfApply(g.X,{d:V(0,g.up,0),...(g.yaw&&{yaw:g.yaw}),...(g.size!==1&&{k:V(g.size,g.size,g.size)})})};
+
+/* panels: drag the handle to change the height, or down to put it away */
+function sheetPull(box,hit,size,close){box.addEventListener('pointerdown',e=>{
+  if(!mob()||e.button>0||!e.target.closest(hit))return;const h=box.offsetHeight,y=e.clientY,side=onSide.matches&&box.id==='side';let on=false,d=0;
+  const mv=x=>{if(x.pointerId!==e.pointerId)return;d=x.clientY-y;if(!on&&Math.abs(d)<6)return;on=true;if(side)box.style.transform=`translateY(${Math.max(0,d)}px)`;else size(clamp(h-d,90,innerHeight-(onSide.matches?56:120)))},up=x=>{if(x.pointerId!==e.pointerId)return;removeEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])removeEventListener(n,up);box.style.transform='';if(!on)return;eatClick=performance.now();if(d>0&&(side?d>50:h-d<Math.min(230,h*.72)&&d>24)){size(0);close()}};
+  addEventListener('pointermove',mv);for(const n of['pointerup','pointercancel'])addEventListener(n,up)})}
+const rootVar=(k,v)=>v?document.documentElement.style.setProperty(k,v+'px'):document.documentElement.style.removeProperty(k);
+sheetPull($('side'),'.grab,#tabs',v=>rootVar('--sheet',v),()=>ACT.closeSheet());
+sheetPull($('time'),'.grab,.phead h2',v=>rootVar('--tlh',v&&Math.max(60,v-($('time').offsetHeight-$('tlw').offsetHeight))),()=>ACT.timeline());
+deck.addEventListener('pointerdown',e=>{if(!e.target.closest('.grab'))return;const y=e.clientY,up=x=>{if(x.pointerId!==e.pointerId)return;for(const n of['pointerup','pointercancel'])removeEventListener(n,up);if(y-x.clientY>14){eatClick=performance.now();if(!document.body.classList.contains('tl'))ACT.timeline()}};for(const n of['pointerup','pointercancel'])addEventListener(n,up)});
+Object.assign(ACT,{
+  timeline:()=>{document.body.classList.remove('sheet');document.body.classList.toggle('tl');selKey=null;refresh();setTimeout(()=>{timeline();pin()},0)},
+  done:()=>{selKey=null;sel=0;extra.clear();addMode=false;tool='move';touch();refresh()},
+  camDone:()=>{sel=0;selKey=null;tool='move';setView('free')},
+  camOpen:()=>ACT.view({dataset:{v:'cam'}}),
+  placeCancel:()=>placeEnd(),addCat:b=>{kcat=b.dataset.v;addDraw();$('add').scrollTop=0},addClose:()=>{$('add').hidden=true},
+  camDrag:b=>{camDrag=b.dataset.v;if(mode!=='cam')ACT.camOpen();refresh();toast(CAMDRAG[camDrag][2])},
+  sticks:()=>{const v=document.body.classList.toggle('nostick');try{localStorage.setItem('blockout-sticks',v?'0':'1')}catch{}refresh()},
+  add:(go=>b=>{const k=b.dataset.v,K=KINDS[k];if(!mob()||!K||k==='made'||K.fix||K.back||spotAt)return go(b);$('add').hidden=true;if($('dlg').open)$('dlg').close();placeStart(K.l,()=>go(b))})(ACT.add),
+  addOwn:(go=>b=>{if(!mob()||spotAt)return go(b);const x=lib().find(x=>x.id===b.dataset.v);if(!x)return;const q={dataset:{...b.dataset}};$('add').hidden=true;if($('dlg').open)$('dlg').close();placeStart(x.doc.name,()=>go(q))})(ACT.addOwn),
+  addMenu:(go=>()=>{go();if(!$('add').hidden){kcat='All';addDraw()}})(ACT.addMenu)
+});
+try{document.body.classList.toggle('nostick',localStorage.getItem('blockout-sticks')==='0')}catch{}
 
 /* --- quick shot: four taps to a finished, editable shot --- */
 const QWHO={one:'One person',two:'Two people',three:'A group',car:'A car'};
@@ -3209,20 +3441,21 @@ function quick(){
 function quickMake(){const d=clean(quickDoc(qs));qs=null;swap(d);setView('cam');sel=liveCam().id;tab='camera';refresh();toast('Your shot is ready. Change anything you like.');setPlay(true)}
 
 /* --- first run: shows where to put your finger, moves on when you have done it --- */
-const coachAt=low=>{const b=boxOf(view);return`${low?`bottom:${innerHeight-b.bottom+10}px`:`top:${b.top+64}px`};left:${b.left+10}px;right:${innerWidth-b.right+10}px`};
+const coachAt=low=>{const b=boxOf(view);return`${low?`bottom:${innerHeight-deckTop()+10}px`:`top:${b.top+64}px`};left:${b.left+10}px;right:${innerWidth-b.right+10}px`};
 let coach=null;const coachSeen={};
-const boxOf=s=>{const b=(typeof s==='string'?document.querySelector(s):s)?.getBoundingClientRect();return b&&b.width?b:null},tagBox=()=>{const o=doc.objs.find(x=>isP(x)&&x.id!==sel),i=o&&[...$('tags').children].find(x=>x.textContent===label(o)&&!x.hidden),b=i&&boxOf(i);return b&&{left:b.left-6,top:b.top-6,width:b.width+12,height:b.height+62}};
+const boxOf=s=>{const b=(typeof s==='string'?document.querySelector(s):s)?.getBoundingClientRect();return b&&b.width?b:null},deckTop=()=>$('time').getBoundingClientRect().height?boxOf($('time')).top:deck.getBoundingClientRect().top||innerHeight-100,tagBox=()=>{const o=doc.objs.find(x=>isP(x)&&x.id!==sel),i=o&&[...$('tags').children].find(x=>x.textContent===label(o)&&!x.hidden),b=i&&boxOf(i);return b&&{left:b.left-6,top:b.top-6,width:b.width+12,height:b.height+62}};
 const COACH=[
-  {say:'Drag an empty spot to look around',hand:()=>{const b=boxOf(cv);return[b.left+b.width*.5,b.top+b.height*.72]},ok:()=>coachSeen.orbit},
-  {say:'Tap a person to select them',ring:tagBox,ok:()=>isP(get(sel))},
+  {say:'Left thumb moves you around. Right thumb looks around.',ring:()=>boxOf('#sticks .stk')&&(a=>({left:a.left,top:a.top,width:boxOf('#sticks [data-stk=look]').right-a.left,height:a.height}))(boxOf('#sticks .stk')),ok:()=>coachSeen.orbit},
+  {say:'Tap a person to pick them',ring:tagBox,ok:()=>isP(get(sel))},
   {say:'Drag them to a new spot',hand:()=>{const i=[...$('tags').children].find(x=>x.textContent===label(get(sel)||{}))?.getBoundingClientRect();return i?.width?[i.left+i.width/2,i.top+50]:null},ok:()=>coachSeen.commit},
-  {say:'Tap Camera to see the shot',ring:()=>boxOf('#views [data-v=cam]'),ok:()=>mode==='cam'},
-  {say:'Drag to move the camera. These buttons change what your finger does.',ring:()=>boxOf('#strip .modes'),ok:()=>coachSeen.rig},
-  {say:'Tap play to watch it',ring:()=>boxOf('#play'),ok:()=>playing}
+  {say:'Tap Done when you are finished with them',ring:()=>boxOf('#dhead [data-act=done]'),ok:()=>!sel||mode==='cam'},
+  {say:'Tap Camera to see the shot',ring:()=>boxOf('#dock [data-act=view]'),ok:()=>mode==='cam'},
+  {say:'The same thumbs move and turn the camera',ring:()=>boxOf('#sticks [data-stk=look]'),ok:()=>coachSeen.rig},
+  {say:'Tap play to watch it',ring:()=>boxOf('#ps button'),ok:()=>playing}
 ];
 function coachDraw(){
   if(!coach)return;if(!mob()||pv||rec||$('dlg').open||document.body.classList.contains('sheet')){coachBox.className='';return}coachBox.className='on';
-  if(coach.i<0)return;const s=COACH[coach.i];if(s.ok()){coach.i++;Object.assign(coachSeen,{orbit:false,rig:false,commit:false});buzz();if(coach.i>=COACH.length){coachEnd();toast('That is the basics. Blue plus adds things, the round button on the right plays full screen.');return}coach.h='';return coachDraw()}
+  if(coach.i<0)return;const s=COACH[coach.i];if(s.ok()){coach.i++;Object.assign(coachSeen,{orbit:false,rig:false,commit:false});buzz();if(coach.i>=COACH.length){coachEnd();toast('That is the basics. Tap Done to step out of the camera, and Add to put more things in.');return}coach.h='';return coachDraw()}
   const r=s.ring?.(),h=s.hand?.(),st=b=>`left:${Math.round(b.left-4)}px;top:${Math.round(b.top-4)}px;width:${Math.round(b.width+8)}px;height:${Math.round(b.height+8)}px`,at=coachAt();
   const html=`${r?`<div class="ring" style="${st(r)}"></div>`:''}${h?`<div class="hand" style="left:${h[0]}px;top:${h[1]}px"></div>`:''}<div class="c s" style="${at}" role="status"><span>${s.say}</span><button data-act="coachEnd">Skip</button></div>`;
   if(html!==coach.h){coach.h=html;coachBox.innerHTML=html}
@@ -3235,6 +3468,7 @@ function coachEnd(){if(!coach)return;clearInterval(coach.x);coach=null;coachBox.
 function firstRun(){if(!mob())return;try{if(localStorage.getItem('blockout-tip-coach'))return;localStorage.setItem('blockout-tip-coach','1')}catch{return}coachStart()}
 orbit.addEventListener('end',()=>{if(mode!=='cam')coachSeen.orbit=true});
 
+
 const seenView=ACT.view,wideHelp=ACT.help;
 Object.assign(ACT,{
   view:b=>{const v=b.dataset.v;if(mob()&&v==='cam'){const o=get(sel),i=isCam(o)&&o!==liveCam()?doc.cuts.findIndex(c=>c.cam===o.id):-1;if(i>=0)seek(doc.cuts[i].t);if(!isCam(o)||i<0){sel=liveCam().id;tab='camera'}selKey=null;tool='move';touch()}seenView(b)},
@@ -3242,8 +3476,8 @@ Object.assign(ACT,{
   /* on a phone this is the same thing as the Look button under the picture */
   lookAround:(wide=>b=>{if(!mob())return wide(b);camDrag=camDrag==='look'?'orbit':'look';if(mode!=='cam')ACT.view({dataset:{v:'cam'}});stripDraw();refresh();toast(CAMDRAG[camDrag][2])})(ACT.lookAround),
   run:b=>{const[a,v]=b.dataset.v.split('|');$('dlg').close();ACT[a]?.({dataset:{v}})},
-  help:()=>{if(!mob())return wideHelp();const row=(i,a,b)=>`<dt>${I(i)}</dt><dd><b>${a}</b><br>${b}</dd>`;upSheet(`<div class="qhead"><h2>How to use it</h2></div><dl class="keys help">${row('cam','Turn the camera','Tap Camera at the top. Orbit circles your subject, Look aims in place, Slide shifts, Zoom changes the lens, Lean tilts.')}${row('walk','Walk around','Tap Walk to stand in the scene. Left thumb walks, right thumb looks, then put the camera where you are.')}${row('phone','Film with your phone','In Walk, tap Film. Turn your phone to aim and take real steps to move, until the shot ends. With Chrome on Android, Full motion also follows crouching and leaning. Not in the Claude app.')}${row('mRec','Make someone move','Tap a person, tap Record, then drag them around.')}${row('path','Walk along a line','Tap a person, tap Walk path, then tap spots on the ground.')}${row('rot','Turn, raise, resize','Pick the tool, then drag the ruler or tap plus and minus.')}${row('focus','Look around','Drag an empty spot. Pinch to zoom, two fingers to slide.')}${row('key','Change timing','Swipe the timeline. Tap a diamond, then drag it.')}${row('grid','Scenes','Tap the squares at the top left. Every scene is in the same world.')}${row('land','Hills and trees','With nothing selected, tap Land. One finger paints, two move the view.')}${row('group','Your own objects','Tap More, Select several, tap the pieces, then Save object.')}${row('cut','Shots','Drag the white handle to move a cut, the orange one to change the length.')}</dl><div class="row"><button class="go" data-act="closeDlg">Got it</button><button data-act="run" data-v="coach|">Show me</button></div>`)},
-  more:()=>moreSheet(),record:()=>recStart(),recDone:()=>recStop(true),recCancel:()=>recStop(false),recKeep:()=>{recBox.hidden=true;setPlay(false);tip('keys','The diamonds on the timeline are your recording. Tap one, then drag it to change the timing.')},
+  help:()=>{if(!mob())return wideHelp();const row=(i,a,b)=>`<dt>${I(i)}</dt><dd><b>${a}</b><br>${b}</dd>`;upSheet(`<div class="qhead"><h2>How to use it</h2></div><dl class="keys help">${row('look','Move around','The left stick moves you, the right stick looks around, Up and Down lift and lower you. You can also drag an empty spot, pinch to go closer, or slide two fingers.')}${row('plus','Add things','Tap Add, tap a picture, then tap where it goes. Tapping on top of something stacks it.')}${row('rot','Move, turn, raise','Tap a thing to pick it. Drag it to move it. Pull the orange ring round to turn it, or tap Turn, Raise or Size and drag the ruler.')}${row('cam','Turn the camera','Tap Camera. The left stick moves the camera, the right stick turns it. Drag the picture to circle around your subject.')}${row('path','Make someone walk','Tap a person, tap Walk path, then tap spots on the ground. Or tap More, Record, and drag them around.')}${row('key','Move the camera over time','In Camera, tap Save spot. Slide the time line, move the camera, and it glides between the spots.')}${row('mRec','Film by hand','In Camera, tap Film and move the camera with your thumbs while it records.')}${row('mTime','Timeline','Pull up the handle above play, or tap Timeline. Tap a diamond, then drag it. Drag the white handle to move a cut, the orange one to change the length.')}${row('walk','Walk around','Tap Walk to stand in the scene, then put the camera where you are.')}${row('phone','Film with your phone','In Walk, tap Film. Turn your phone to aim and take real steps to move, until the shot ends. With Kite, or Chrome on Android, Full motion also follows crouching and leaning. Not in the Claude app.')}${row('grid','Scenes and worlds','Tap the name at the top left. Every scene is in the same world.')}${row('land','Hills and trees','Tap More, Shape land. One finger paints, two move the view.')}${row('group','Your own objects','Tap More, Select several, tap the pieces, then More, Save object.')}</dl><div class="row"><button class="go" data-act="closeDlg">Got it</button><button data-act="run" data-v="coach|">Show me</button></div>`)},
+  more:()=>moreSheet(),record:()=>recStart(),recDone:()=>recStop(true),recCancel:()=>recStop(false),recKeep:()=>{recBox.hidden=true;setPlay(false);tip('keys','The diamonds are your recording. Open the timeline to change the timing.')},
   recAgain:()=>{const r=recLast;recBox.hidden=true;setPlay(false);if(!r)return;if(hi===r.at)step(-1);if(r.walk){seek(r.t);walkStart(walkLast);if(r.phone)moTry(true);else walkRec();return}recStart(r.id,r.t)},
   preview:()=>pvOpen(),pvClose:()=>pvClose(),setLight:b=>{doc.light=b.dataset.v;lightUp();commit()},
   quick:()=>{coachEnd();qs=null;quick()},qBack:()=>{qs.step--;quick()},qShape:b=>{qs.shape=b.dataset.v;quick()},

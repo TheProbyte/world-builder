@@ -67,7 +67,16 @@ Right-drag orbits, middle-drag slides the view, and scroll moves toward whatever
 
 ## On a phone
 
-In Camera view, the buttons under the picture set what one finger does: Orbit, Look, Slide, Zoom or Lean. Swipe the timeline under the fixed playhead and pinch it to zoom. Tap a key or action to select it, then drag to retime it. The toolbar at the bottom changes with the selection. Turn the phone sideways to get the picture and controls side by side.
+The picture fills the screen, with a small dock at the bottom and two thumb sticks above it.
+
+- **Move around:** the left stick moves you, the right stick looks around, and Up and Down raise and lower you. Dragging an empty spot and pinching work too.
+- **Add:** tap Add, tap a picture, then tap where it goes. Tapping on top of something stacks it.
+- **Edit:** tap a thing and the dock changes to its tools. Drag it to move it, pull the orange ring to turn it, and tap Done when finished.
+- **Camera:** tap Camera to look through it. The same sticks move and turn it. **Save spot** at two different times makes it glide between them, and **Film** records what your thumbs do.
+- **Timeline:** pull up the handle above the play button. Tap a spot or action to select it, then drag it to retime it. Pinch to zoom.
+- **More** has everything else. The name at the top left opens scenes and worlds.
+
+Under More, **Thumb sticks** turns the sticks off. In Camera, More also sets what dragging the picture does: Circle, Turn, Slide, Zoom or Lean. All of it works with the phone sideways too.
 
 ## Saving
 
