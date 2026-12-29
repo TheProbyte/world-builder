@@ -1543,12 +1543,14 @@ function gallery(){
 }
 const card=(act,id,name,img,rm)=>`<div class="card"><button data-act="${act}" data-v="${esc(id)}">${img?`<img src="${esc(img)}" alt="">`:`<i data-th="${esc(id)}"${rm?' data-own':''}></i>`}<span>${esc(name)}</span></button>${rm?`<button class="rm danger" data-act="forget" data-v="${esc(id)}" aria-label="Delete ${esc(name)}">Delete</button>`:''}</div>`;
 function mineHTML(){const all=lib(),L=all.filter(x=>!x.doc.part),O=all.filter(x=>x.doc.part),pic=x=>/^data:image\/jpeg;base64,/.test(x.img)?x.img:'';return`<h3>Your worlds</h3>${L.length?`<div class="gal">${L.map(x=>card('mine',x.id,x.doc.name+(x.doc.scenes?.length>1?`, ${x.doc.scenes.length} scenes`:''),/^data:image\/jpeg;base64,/.test(x.img)?x.img:'',true)).join('')}</div>`:'<p>Nothing saved yet.</p>'}${O.length?`<h3>Your objects</h3><div class="gal">${O.map(x=>card('addOwn',x.id,x.doc.name,pic(x),true)).join('')}</div>`:''}<p class="sync">${esc(syncSays())}</p>`}
-let thumbT=0;
-function drawThumbs(){clearTimeout(thumbT);thumbT=setTimeout(()=>{ // one at a time, so the gallery opens at once
+let thumbT=0,busyAt=0,took=0; // previews rest as long as the last one took, and wait while someone is pressing or scrolling, so the list never feels stuck
+for(const e of['pointerdown','pointermove','pointerup','wheel','keydown'])addEventListener(e,()=>{busyAt=performance.now()},{capture:true,passive:true});
+const rest=f=>{const D=Math.min(700,Math.max(30,took)),go=()=>{const w=busyAt+Math.min(400,D)-performance.now();if(w>0)return setTimeout(go,w);const a=performance.now();f();took=performance.now()-a};return setTimeout(go,D)};
+function drawThumbs(){const run=thumbT=(thumbT||0)+1;rest(()=>{if(run!==thumbT)return; // one at a time, so the gallery opens at once
   const el=$('dlg').open&&$('dlg').querySelector('[data-th]');if(!el)return;const k=el.dataset.th,own='own'in el.dataset;el.removeAttribute('data-th');let u='';
   try{if(own){const x=lib().find(x=>x.id===k);if(x){u=thumb(clean(x.doc));const a=rawLib(),y=a.find(x=>x.id===k);if(y?.doc&&y.at===x.at){y.img=u;putRaw(a)}}}else{const f=(SCENES[k]||TEMPLATES[k])?.[1];if(f){u=thumb(f());thumbs.set(k,u)}}}catch{}
   if(u){const im=new Image();im.src=u;im.alt='';el.replaceWith(im)}drawThumbs();
-},30)}
+})}
 function dialog(h,big){$('dlg').className=big?'big':'';$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()}
 
 /* panel fields: data-f="path" writes to the selected object, "doc.x" to the scene */
@@ -2196,7 +2198,7 @@ function boardHTML(){
 }
 function openBoard(){dialog(boardHTML(),true);if(document.activeElement?.matches('#dlg input')){$('dlg').tabIndex=-1;$('dlg').focus({preventScroll:true})}picsDraw()}
 let picT=0;
-function picsDraw(){clearTimeout(picT);picT=setTimeout(()=>{const el=$('dlg').open&&$('dlg').querySelector('[data-sp]');if(!el)return;const{sp,at,key}=el.dataset;el.removeAttribute('data-sp');try{const u=pics.get(key)||thumb(sceneDoc(doc,+sp),+at,150);if(pics.size>200)pics.clear();pics.set(key,u);const m=new Image();m.src=u;m.alt='';el.replaceWith(m)}catch(x){console.error(x)}picsDraw()},20)}
+function picsDraw(){const run=++picT;rest(()=>{if(run!==picT)return;const el=$('dlg').open&&$('dlg').querySelector('[data-sp]');if(!el)return;const{sp,at,key}=el.dataset;el.removeAttribute('data-sp');try{const u=pics.get(key)||thumb(sceneDoc(doc,+sp),+at,150);if(pics.size>200)pics.clear();pics.set(key,u);const m=new Image();m.src=u;m.alt='';el.replaceWith(m)}catch(x){console.error(x)}picsDraw()})}
 $('dlg').addEventListener('change',e=>{const v=e.target.value.trim().slice(0,80);if(e.target.id==='wname'){if(v)doc.name=v;commit()}const id=+e.target.dataset.sn;if(id&&v){doc.scenes.find(x=>x.id===id).name=v;commit()}});
 $('dlg').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#wname,[data-sn]'))e.target.blur()});
 const sceneList=()=>`<div class="list">${doc.scenes.map((e,i)=>`<button data-act="goScene" data-v="${e.id}" class="${e.id===doc.at?'on':''}"><span class="no">${i+1}</span>${esc(e.name)}</button>`).join('')}</div><div class="row" style="margin-top:6px"><button data-act="board">${I('grid')}See all</button><button data-act="newScene" data-v="next" title="Everything stays as this scene left it">${I('plus')}New scene</button></div>`;
