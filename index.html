@@ -1376,10 +1376,12 @@ function pick(e){
 }
 const syncTarget=()=>{const c=liveCam();if(mode!=='cam'||!c)return;const e=evalCam(c,t,true);vcam.position.copy(e.p);vcam.quaternion.copy(e.q);vcam.updateMatrixWorld();const d=clamp(pivotFor(c,e.p,e.q,t).distanceTo(e.p),1,30);orbit.target.copy(e.p).addScaledVector(V(0,0,-1).applyQuaternion(e.q),d)};
 cv.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary){if(press)press.moved=true;if(drag)orbit.enabled=false;aiming=null;return} // second finger: pinch or slide the view, never a tap
+  if(!e.isPrimary){if(press)press.moved=true;
+    if(drag&&press?.e&&e.timeStamp-press.e.timeStamp<400){const f=press.e,had=JSON.stringify(doc)!==hist[hi];drag=null;if(had)step(0);syncTarget();orbit.enabled=!heldStill();orbit._onPointerDown(f)} // a pinch that happened to start on something selected still zooms
+    else if(drag)orbit.enabled=false;aiming=null;return} // second finger: pinch or slide the view, never a tap
   if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();
   $('add').hidden=true;if(playing&&mode==='cam')setPlay(false);
-  press={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,btn:e.button};
+  press={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false,btn:e.button,e};
   if(gizmo.dragging){orbit.enabled=false;press=null;return}
   const mouse=e.pointerType!=='touch',turn=mouse&&(e.button===2||!e.button&&e.altKey);orbit.mouseButtons.LEFT=e.altKey?THREE.MOUSE.ROTATE:null;
   orbit.enabled=!heldStill();if(lookMode&&turn){syncTarget();if(orbit.enabled)aimStart(e);return}
@@ -1396,10 +1398,28 @@ cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()}); // no 
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('wheel',()=>{if(flying)return;if(playing&&mode==='cam')setPlay(false);if(!press)orbit.enabled=!heldStill();syncTarget()},{passive:true,capture:true});
 orbit=new OrbitControls(vcam,cv);Object.assign(orbit.mouseButtons,{LEFT:null,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE}); // left is for selecting. Alt makes it orbit, for trackpads and mice without a middle button
-orbit.zoomToCursor=false;orbit.minDistance=.4;orbit.maxDistance=2500;orbit.target.set(0,1,-2);
+orbit.minDistance=.4;orbit.maxDistance=2500;orbit.target.set(0,1,-2);
+/* Zooming in the free view heads for whatever is under the fingers or the mouse, at a speed that suits how far away it is.
+   Up close it keeps moving at a walking pace instead of stopping, so it can go through a wall and on to what is behind. */
+const NEAR=.8,zoomed3={t:0,hit:0,out:false,high:true};
+function zoomReach(dir,inward){
+  const p=vcam.position,r=p.distanceTo(orbit.target),z=zoomed3,now=performance.now();let n=r;
+  if(now-z.t>250||inward&&(z.out||r<=NEAR+.01&&now-z.hit>250)){
+    z.hit=now;z.out=!inward;z.high=p.y>=groundY(p.x,p.z);ray.set(p,dir);
+    const L=doc.objs.filter(o=>!o.hidden&&!isCam(o)).map(o=>nodes.get(o.id)?.root).filter(Boolean),h=ray.intersectObjects(L,true).find(h=>h.object.isMesh),g=rayLand(ray.ray),d=Math.min(h?.distance??1/0,g?g.distanceTo(p):1/0),far=Math.max(40,r*3);
+    n=inward?d<1/0?Math.min(d,far):clamp(r,6,60):Math.max(r,d<1/0?Math.min(d,far):0);
+  }
+  z.t=now;n=Math.max(n,inward?NEAR:orbit.minDistance);
+  if(n!==r)orbit.target.copy(p).addScaledVector(V(0,0,-1).applyQuaternion(vcam.quaternion),n);return n/r;
+}
+function zoomFloor(){const p=vcam.position,y=groundY(p.x,p.z)+.25-p.y;if(zoomed3.high&&y>0){p.y+=y;orbit.target.y+=y}} // never down through the ground
+Object.defineProperty(orbit,'zoomToCursor',{get:()=>mode!=='cam',set(){}});
+{const go=orbit.update;orbit.update=function(...a){
+  const z=this._performCursorZoom&&this._scale!==1;if(z)this._panOffset.multiplyScalar(zoomReach(this._dollyDirection,this._scale<1));
+  const o=go.apply(this,a);if(z)zoomFloor();return o}}
 orbit.addEventListener('start',()=>orbiting=true);
 orbit.addEventListener('end',()=>{const was=camEdited;orbiting=false;camEdited=false;if(was)commit()});
-let camEdited=false;
+let camEdited=false,haze=0;
 orbit.addEventListener('change',()=>{wake();if(orbiting&&mode==='cam'){const c=liveCam();vcam.position.y=Math.max(.05,vcam.position.y);setCamPose(c,vcam.position,vcam.quaternion);camEdited=true;const roll=interp(c,t).r[2];if(roll)vcam.quaternion.multiply(quat([0,0,roll]))}});
 addEventListener('pointermove',e=>{
   if(!press)return;if(!press.moved&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>5){press.moved=true;if(drag&&sel!==drag.o.id)inSel(drag.o.id)?promote(drag.o.id):clickSel(drag.o.id)}
@@ -1534,7 +1554,7 @@ function draw(){
     if(!orbiting){vcam.position.copy(e.p);vcam.quaternion.copy(e.q)}
     vcam.fov=2*Math.atan(Math.tan(vfov(e.f,ASPECT[doc.aspect])/2)*H/frameRect.h)/DEG;
   }else{vcam.fov=45;const y=rawY(vcam.position.x,vcam.position.z)+.25;if(land.h.size&&vcam.position.y<y)vcam.position.y=y}
-  const fog=fogOf();if(!eyes){const D=vcam.position.distanceTo(orbit.target)*7;scene.fog.far=Math.max(fog[1],D);scene.fog.near=Math.max(fog[0],D*.35)} // step back far enough and the haze steps back too
+  const fog=fogOf();if(!eyes){const to=Math.max(fog[1],vcam.position.distanceTo(orbit.target)*7);if(haze&&Math.abs(to-haze)>to*.02){haze+=(to-haze)*.25;requestAnimationFrame(wake)}else haze=to;const D=haze;scene.fog.far=Math.max(fog[1],D);scene.fog.near=Math.max(fog[0],D*.35)} // step back far enough and the haze steps back too
   vcam.aspect=W/H;vcam.updateProjectionMatrix();vcam.updateMatrixWorld();
   for(const o of doc.objs)if(isCam(o))nodes.get(o.id).root.visible=!eyes&&!playing&&!o.hidden;
   const s=nodes.get(sel);outline.visible=!!s&&!playing&&!foot&&!KINDS[get(sel).kind]?.fix&&!(isCam(get(sel))&&mode==='cam');drawOutline(outline.visible?s:null);dressCams();guide.value=eyes?0:1;
@@ -1616,7 +1636,10 @@ let toastT;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('sh
 function select(id){extra.clear();sel=id;selKey=null;const o=get(id);if(o)tab=isCam(o)?'camera':'object';touch();refresh()}
 function seek(v){t=clamp(Math.round(v*doc.fps)/doc.fps,0,doc.dur);clock();wake()}
 function setPlay(v){playing=v;if(v&&t>=doc.dur-.02)t=0;if(!v)seek(t);$('play').innerHTML=I(v?'pause':'play');$('play').setAttribute('aria-label',v?'Pause':'Play');touch();if(!v)refresh()}
-function frameAll(){const pts=doc.objs.filter(o=>isCast(o)).flatMap(o=>[evalObj(o,0).p,evalObj(o,doc.dur).p]);const c=V(),k=doc.objs.find(isCam);if(pts.length){pts.forEach(p=>c.add(V(...p)));c.divideScalar(pts.length)}else if(k)c.copy(V(0,0,-6).applyQuaternion(quat(k.r)).add(V(...k.p))).setY(0);const R=pts.length?clamp(Math.max(0,...pts.map(p=>V(...p).distanceTo(c)))*1.5,4,22):9;free.t=V(c.x,.9,c.z);free.p=V(c.x-R*.55,R*.75+1.5,c.z+R*1.25+2);if(mode!=='cam')restoreFree()}
+function frameAll(){const pts=doc.objs.filter(o=>isCast(o)).flatMap(o=>[evalObj(o,0).p,evalObj(o,doc.dur).p]);const c=V(),k=doc.objs.find(isCam);if(pts.length){pts.forEach(p=>c.add(V(...p)));c.divideScalar(pts.length)}else if(k)c.copy(V(0,0,-6).applyQuaternion(quat(k.r)).add(V(...k.p))).setY(0);const R=pts.length?clamp(Math.max(0,...pts.map(p=>V(...p).distanceTo(c)))*1.5,4,22):9;const gy=v=>Math.max(0,groundY(v.x,v.z));
+  if(pts.length||!k){free.t=V(c.x,.9,c.z);free.p=V(c.x-R*.55,R*.75+1.5,c.z+R*1.25+2);free.t.y+=gy(c);free.p.y+=gy(c)}
+  else{const f=V(0,0,-1).applyQuaternion(quat(k.r));f.y=Math.min(f.y,-.12);f.normalize();free.p=V(...k.p).addScaledVector(f,-3);free.p.y+=1;free.t=free.p.clone().addScaledVector(f,18)} // nobody in it: stand behind the first camera
+  free.p.y=Math.max(free.p.y,gy(free.p)+1.5);free.t.y=Math.min(free.t.y,free.p.y-.3);if(mode!=='cam')restoreFree()}
 const free={p:V(-6,7,13),t:V()};
 const restoreFree=()=>{vcam.position.copy(free.p);orbit.target.copy(free.t);orbit.update()};
 function setView(v){
@@ -1675,7 +1698,7 @@ const ACT={
   keep:()=>keepScene(false),keepNew:()=>keepScene(true),
   forget:b=>{if(b.dataset.sure){const x=rawLib().map(x=>x.id===b.dataset.v?{id:x.id,gone:true,at:Math.max(Date.now(),(x.at||0)+1),up:x.up}:x).filter(x=>x.doc||x.up||cloud.why!=='none');putRaw(x);gallery();reconcile()}else{b.dataset.sure='1';b.textContent='Delete for good?'}},
   open:()=>$('file').click(),save:()=>saveFile(slug()+'.json',new Blob([JSON.stringify(doc)],{type:'application/json'})),
-  help:()=>mob()?dialog(`<h2>How to use it</h2><dl class="keys"><dt>Look around</dt><dd>Drag empty space. Pinch to zoom, two fingers to slide.</dd><dt>Move things</dt><dd>Tap to select, then drag. Use Raise for height.</dd><dt>Go through time</dt><dd>Swipe the timeline. Pinch it to zoom.</dd><dt>Change timing</dt><dd>Tap a diamond or action, then drag it. Earlier and Later move it one frame.</dd><dt>Shots</dt><dd>Drag the white handle to move a cut, the orange one to change the scene length.</dd><dt>Animate</dt><dd>Tap the diamond button to set a key, swipe to another time, move the object.</dd><dt>Make someone walk</dt><dd>Select them, tap Walk path, tap spots on the ground.</dd><dt>Frame a shot</dt><dd>Tap Camera at the top, then drag and pinch.</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`):dialog(`<h2>How to use it</h2><dl class="keys"><dt>Orbit</dt><dd>Drag empty space (or middle mouse)</dd><dt>Slide the view</dt><dd>Right-drag, or two fingers</dd><dt>Zoom</dt><dd>Scroll or pinch</dd><dt>Move things</dt><dd>Drag a person or prop. For walls and buildings, click first, then drag.</dd><dt>Frame a shot</dt><dd>Press Camera, then orbit, slide and zoom. The shot camera moves with you.</dd><dt>Make someone walk</dt><dd>Select them, press Draw path, click spots on the ground.</dd><dt>Animate anything</dt><dd>Set key, move the playhead, move the object.</dd></dl><h2>Shortcuts</h2><dl class="keys"><dt>G R S</dt><dd>Move, rotate, scale</dd><dt>Shift+A</dt><dd>Add</dd><dt>Shift+D, X</dt><dd>Duplicate, delete</dd><dt>I</dt><dd>Set key</dd><dt>P, C</dt><dd>Draw path, new shot</dd><dt>W</dt><dd>Walk around in the scene and place cameras</dd><dt>0, 7, 1, 3</dt><dd>Camera, top, front, side view</dd><dt>F</dt><dd>Zoom to selected</dd><dt>Space, ← →</dt><dd>Play, step one frame</dd><dt>Ctrl+Z</dt><dd>Undo</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`),
+  help:()=>mob()?dialog(`<h2>How to use it</h2><dl class="keys"><dt>Look around</dt><dd>Drag empty space. Pinch to move toward what is between your fingers. Slide two fingers to move sideways.</dd><dt>Move things</dt><dd>Tap to select, then drag. Use Raise for height.</dd><dt>Go through time</dt><dd>Swipe the timeline. Pinch it to zoom.</dd><dt>Change timing</dt><dd>Tap a diamond or action, then drag it. Earlier and Later move it one frame.</dd><dt>Shots</dt><dd>Drag the white handle to move a cut, the orange one to change the scene length.</dd><dt>Animate</dt><dd>Tap the diamond button to set a key, swipe to another time, move the object.</dd><dt>Make someone walk</dt><dd>Select them, tap Walk path, tap spots on the ground.</dd><dt>Frame a shot</dt><dd>Tap Camera at the top, then drag and pinch.</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`):dialog(`<h2>How to use it</h2><dl class="keys"><dt>Orbit</dt><dd>Drag empty space (or middle mouse)</dd><dt>Slide the view</dt><dd>Right-drag, or two fingers</dd><dt>Zoom</dt><dd>Scroll or pinch</dd><dt>Move things</dt><dd>Drag a person or prop. For walls and buildings, click first, then drag.</dd><dt>Frame a shot</dt><dd>Press Camera, then orbit, slide and zoom. The shot camera moves with you.</dd><dt>Make someone walk</dt><dd>Select them, press Draw path, click spots on the ground.</dd><dt>Animate anything</dt><dd>Set key, move the playhead, move the object.</dd></dl><h2>Shortcuts</h2><dl class="keys"><dt>G R S</dt><dd>Move, rotate, scale</dd><dt>Shift+A</dt><dd>Add</dd><dt>Shift+D, X</dt><dd>Duplicate, delete</dd><dt>I</dt><dd>Set key</dd><dt>P, C</dt><dd>Draw path, new shot</dd><dt>W</dt><dd>Walk around in the scene and place cameras</dd><dt>0, 7, 1, 3</dt><dd>Camera, top, front, side view</dd><dt>F</dt><dd>Zoom to selected</dd><dt>Space, ← →</dt><dd>Play, step one frame</dd><dt>Ctrl+Z</dt><dd>Undo</dd></dl><div class="end"><button class="go" data-act="closeDlg">Got it</button></div>`),
   closeDlg:()=>$('dlg').close(),
   copy:async()=>{const x=$('prompt');try{await navigator.clipboard.writeText(x.value);toast('Prompt copied')}catch{x.select();toast('Press Ctrl+C to copy the selected prompt')}},
   still:()=>{still()},mp4:()=>{exportMP4()},cancelExport:()=>{cancel=true},saveMp4:()=>result&&saveFile(slug()+'.mp4',result)
@@ -2485,7 +2508,7 @@ view.addEventListener('pointerdown',e=>{
 },true);
 addEventListener('pointermove',e=>{
   if(!brush.on)return;const f=bfing.get(e.pointerId);
-  if(f&&bfing.size>1){const two=()=>{const[a,b]=[...bfing.values()];return[Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]},w=two();f[0]=e.clientX;f[1]=e.clientY;const n=two();if(mode==='cam')return;const d=vcam.position.clone().sub(orbit.target),k=2*Math.tan(22.5*DEG)*d.length()/H,r=V(1,0,0).applyQuaternion(vcam.quaternion),u=V(-r.z,0,r.x).negate(),m=r.multiplyScalar(-(n[1]-w[1])*k).addScaledVector(u,(n[2]-w[2])*-k*1.3);d.multiplyScalar(clamp(w[0]/(n[0]||1),.8,1.25)).clampLength(2,2000);orbit.target.add(m);vcam.position.copy(orbit.target).add(d);orbit.update();wake();return}
+  if(f&&bfing.size>1){const two=()=>{const[a,b]=[...bfing.values()];return[Math.hypot(a[0]-b[0],a[1]-b[1]),(a[0]+b[0])/2,(a[1]+b[1])/2]},w=two();f[0]=e.clientX;f[1]=e.clientY;const n=two();if(mode==='cam')return;if(n[0]!==w[0]){cast({clientX:n[1],clientY:n[2]});zoomReach(ray.ray.direction.clone(),n[0]>w[0])}const d=vcam.position.clone().sub(orbit.target),k=2*Math.tan(22.5*DEG)*d.length()/H,r=V(1,0,0).applyQuaternion(vcam.quaternion),u=V(-r.z,0,r.x).negate(),m=r.multiplyScalar(-(n[1]-w[1])*k).addScaledVector(u,(n[2]-w[2])*-k*1.3);d.multiplyScalar(clamp(w[0]/(n[0]||1),.8,1.25)).clampLength(.4,2000);orbit.target.add(m);vcam.position.copy(orbit.target).add(d);zoomFloor();orbit.update();wake();return}
   if(brush.down){if(e.pointerId!==brush.down.id)return;cast(e);const p=rayLand(ray.ray,true);if(p){p.y=groundY(p.x,p.z);haloAt(p)}}
   else if(e.pointerType!=='touch'&&e.target===cv&&!press){cast(e);haloAt(rayLand(ray.ray))}
 });

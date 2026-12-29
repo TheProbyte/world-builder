@@ -63,7 +63,7 @@ H.264 MP4, 24 fps, no sound, 2 to 30 seconds, up to 1080p. That fits the publish
 
 ## On a computer
 
-Right-drag orbits, middle-drag slides the view, and scroll moves closer. Click selects, dragging over empty space draws a selection box, and Shift adds to the selection. Dragging a person or prop still moves it. On a trackpad, Alt-drag orbits. **G**, **R** and **S** move, rotate and scale with the mouse; X, Y or Z locks an axis, and typing a number sets the exact amount. Hold the right mouse button with W A S D to fly. In the timeline, Ctrl+scroll zooms, Shift selects several keys, Alt-drag copies them, and Ctrl+C and Ctrl+V move them to another time or another object. **Ctrl+K** finds any command by name, and Help lists every shortcut.
+Right-drag orbits, middle-drag slides the view, and scroll moves toward whatever is under the mouse. Keep going and you pass through walls to what is behind; you never go down through the ground. On a phone, pinching does the same toward the spot between your fingers. Click selects, dragging over empty space draws a selection box, and Shift adds to the selection. Dragging a person or prop still moves it. On a trackpad, Alt-drag orbits. **G**, **R** and **S** move, rotate and scale with the mouse; X, Y or Z locks an axis, and typing a number sets the exact amount. Hold the right mouse button with W A S D to fly. In the timeline, Ctrl+scroll zooms, Shift selects several keys, Alt-drag copies them, and Ctrl+C and Ctrl+V move them to another time or another object. **Ctrl+K** finds any command by name, and Help lists every shortcut.
 
 ## On a phone
 
