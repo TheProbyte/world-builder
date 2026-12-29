@@ -2887,10 +2887,10 @@ const moState=async()=>{try{const s=await mo.pm?.state?.('motion');return String
 async function moAsk(){if(mo.pm!==undefined||!globalThis.claude?.use)return;const late=new Promise(r=>setTimeout(r,5000,null));try{mo.pm=await Promise.race([claude.use('permissions'),late])}catch{mo.pm=null}mo.st=await moState()}
 /* the browser's own word on whether this page may read motion, or null where it has no say */
 const moMay=()=>{try{const p=document.permissionsPolicy||document.featurePolicy;return p?.allowsFeature?p.allowsFeature('accelerometer')&&p.allowsFeature('gyroscope'):null}catch{return null}};
-/* 'on', 'no' (refused), 'none' (this place has no motion) or 'tap' (iPhones want a fresh tap) */
+/* 'on', 'kite' (Kite said why not), 'no' (refused), 'none' (this place has no motion) or 'tap' (iPhones want a fresh tap) */
 async function moOn(){
   mo.why='';  if(mo.on&&(!x6.ses||x6.seen>=8))return'on';
-  if(x6.can&&!x6.off&&foot){mo.on=true;mo.q=null;mo.base=null;try{await x6On();return foot?'on':'none'}catch(e){moOff();if(!foot)return'none';x6.off=true;mo.why='';console.info('Full motion:',e?.message||e);toast('Full motion did not start, so steps are used instead')}}if(!globalThis.DeviceOrientationEvent){mo.why='this browser has no motion sensors for pages';return'none'}let waited=false;
+  if(x6.can&&!x6.off&&foot){mo.on=true;mo.q=null;mo.base=null;try{await x6On();return foot?'on':'none'}catch(e){moOff();if(!foot)return'none';x6.off=!x6.port;mo.why='';console.info('Full motion:',e?.message||e);if(x6.port){mo.why='Full motion did not start: '+(e?.message||'unknown');return'kite'}toast('Full motion did not start, so steps are used instead')}}if(!globalThis.DeviceOrientationEvent){mo.why='this browser has no motion sensors for pages';return'none'}let waited=false;
   if(!mo.ok&&globalThis.claude?.use&&mo.st!=='granted'&&moMay()!==true){
     waited=true;if(!mo.pm)mo.pm=undefined;await moAsk();if(mo.st==='unavailable'){mo.why='claude.ai says motion is unavailable here';return'none'}
     if(mo.pm?.request&&mo.st!=='granted'){const g=foot;try{if(g)sessionStorage.setItem(FILMAT,JSON.stringify({at:Date.now(),t,p:g.p.toArray(),yaw:g.yaw,tall:g.tall,f:g.f}))}catch{}
@@ -2906,20 +2906,41 @@ async function moTry(film){
   if(mo.busy||rec||!foot)return;mo.busy=true;let a;try{a=await moOn()}finally{mo.busy=false}if(!foot)return;
   if(a==='on'){walkUI();if(film)walkRec();return}
   const thumbs=film?'<button data-act="filmThumbs">Film with my thumbs</button>':'',h=(b,x)=>dialog(`<h2>${b}</h2>${x}`);
-  if(a==='tap')h('Ready to move',`<p>Your phone may ask to use motion. Choose Allow.</p><div class="row"><button class="go" data-act="${film?'filmGo':'moGo'}">Start</button></div>`);
+  if(a==='kite')h('Full motion did not start',`<p>${esc(mo.why.replace(/^.*?: /,'').replace(/^./,c=>c.toUpperCase()))}.</p><div class="row"><button class="go" data-act="${film?'filmGo':'moGo'}">Try again</button><button data-act="filmSteps">Use steps instead</button></div>`);
+  else if(a==='tap')h('Ready to move',`<p>Your phone may ask to use motion. Choose Allow.</p><div class="row"><button class="go" data-act="${film?'filmGo':'moGo'}">Start</button></div>`);
   else if(a==='no')h('Motion is turned off for this page',`<p>To move the camera with your phone, allow motion. Reload this page and tap Film again. If it does not ask, look for the page’s Permissions menu on claude.ai.</p><div class="row">${thumbs}<button data-act="closeDlg">Close</button></div>`);
   else{const app=!!globalThis.claude?.use;h('Phone motion is not reaching this page',`<p>Reason: ${esc(mo.why||'unknown')}.</p>${app?'<p>The Claude app and some browsers built on Android WebView are not given motion by claude.ai. Chrome or Safari should be. Save this world first, open this page there, then pick the world in Worlds.</p>':''}<div class="row">${thumbs}<button data-act="closeDlg">Close</button></div>`)}
 }
-Object.assign(ACT,{walkFilm:()=>moTry(true),walkMotion:()=>{if(mo.on){moOff();walkUI();wake()}else moTry(false)},filmGo:()=>{$('dlg').close();moTry(true)},moGo:()=>{$('dlg').close();moTry(false)},filmThumbs:()=>{$('dlg').close();walkRec()}});
+Object.assign(ACT,{walkFilm:()=>moTry(true),walkMotion:()=>{if(mo.on){moOff();walkUI();wake()}else moTry(false)},filmSteps:()=>{x6.off=true;$('dlg').close();moTry(true)},filmGo:()=>{$('dlg').close();moTry(true)},moGo:()=>{$('dlg').close();moTry(false)},filmThumbs:()=>{$('dlg').close();walkRec()}});
 /* --- full motion: where the browser has augmented reality (Chrome on most Android phones), the phone's camera follows its place in the room,
    so crouching, leaning and stepping any way all count. The session is only used to ask where the phone is: the picture stays the page's own,
    shown over the camera image. --- */
 const roomSays=()=>x6.mul===1?'Real size':x6.mul+' times real';
 const x6={can:undefined,on:false,ses:null,ref:null,last:null,lost:true,seen:0,mul:1,off:false},HOME='https://theprobyte.github.io/world-builder/';
 try{x6.mul=clamp(+localStorage.getItem('blockout-room')||1,1,10)}catch{}
-async function x6Can(){if(x6.can===undefined)try{x6.can=!!await navigator.xr?.isSessionSupported('immersive-ar')}catch{x6.can=false}return x6.can}
+async function x6Can(){let y=false;try{y=!!await navigator.xr?.isSessionSupported('immersive-ar')}catch{}x6.can=y||!!x6.port}
 if(coarse)x6Can();
+/* Kite, a browser that follows the phone for this page itself: it hands over a private line once the page has loaded */
+addEventListener('message',e=>{
+  if(e.data!=='kite-room'||!e.ports[0]||e.source||parent!==self)return;const p=x6.port=e.ports[0];x6.can=true;x6.off=false;
+  p.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch{return}if(p!==x6.port)return;
+    if(d.k==='p'&&x6.ses?.kite&&[...d.p||[],...d.q||[]].every(Number.isFinite)&&d.p?.length===3&&d.q?.length===4)x6At({position:{x:d.p[0],y:d.p[1],z:d.p[2]},orientation:{x:d.q[0],y:d.q[1],z:d.q[2],w:d.q[3]}},!d.ok);
+    else if(d.k==='on')x6.say?.('');else if(d.k==='no')x6.say?.(String(d.why||'it was refused').slice(0,160));else if(d.k==='end'&&x6.ses?.kite){x6.say?.('it stopped');x6Ended()}};
+  if(foot&&!rec)walkUI();
+});
+async function x6Kite(){
+  const ses={kite:true,end:async()=>x6.port?.postMessage('stop')};Object.assign(x6,{ses,on:true,last:null,lost:true,seen:0});
+  try{
+    const no=await new Promise(r=>{x6.say=r;x6.port.postMessage('start');setTimeout(r,60000,'nothing answered')});x6.say=null;if(no)throw Error(no);
+    await x6Find();
+  }catch(e){x6.say=null;x6Off();throw e}
+}
+async function x6Find(){
+  for(let i=0;i<240&&x6.on&&x6.seen<8;i++){if(i===24)toast('Move the phone slowly so it can find the room');await new Promise(r=>setTimeout(r,50))}
+  if(!x6.on)throw Error('it was closed');if(x6.seen<8)throw Error('the phone could not find its place in the room');
+}
 async function x6On(){ // must be called straight from a tap
+  if(x6.port)return x6Kite();
   const ses=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['dom-overlay'],optionalFeatures:['local-floor'],domOverlay:{root:view}});
   Object.assign(x6,{ses,on:true,last:null,lost:true,seen:0});document.body.classList.add('xr');ses.addEventListener('end',()=>{if(x6.ses===ses)x6Ended()});
   try{
@@ -2927,12 +2948,12 @@ async function x6On(){ // must be called straight from a tap
     ses.updateRenderState({baseLayer:layer});x6.ref=await ses.requestReferenceSpace('local');x6.up=0;setTimeout(resize,200);
     const go=(now,fr)=>{if(x6.ses!==ses)return;ses.requestAnimationFrame(go);gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);x6Pose(fr);if(performance.now()-tickAt>45)tick(performance.now(),true)}; // some phones pause the page's own frames
     ses.requestAnimationFrame(go);
-    for(let i=0;i<240&&x6.on&&x6.seen<8;i++){if(i===24)toast('Move the phone slowly so it can find the room');await new Promise(r=>setTimeout(r,50))}
-    if(!x6.on)throw Error('closed');if(x6.seen<8)throw Error('the phone could not find its place in the room');
+    await x6Find();
   }catch(e){x6Off();throw e}
 }
-function x6Pose(fr){
-  const q=fr.getViewerPose(x6.ref),g=foot,T=q?.transform;x6.lost=!T||!!q.emulatedPosition;if(!T){x6.last=null;return}
+const x6Pose=fr=>{const q=fr.getViewerPose(x6.ref);x6At(q?.transform,!!q?.emulatedPosition)};
+function x6At(T,lost){
+  const g=foot;x6.lost=!T||lost;if(!T){x6.last=null;return}
   const o=T.orientation,p=T.position;moE.setFromQuaternion(moQ.set(o.x,o.y,o.z,o.w),'YXZ');moPoint(moE,0);if(x6.lost){x6.last=null;return}x6.seen++;
   const l=x6.last;x6.last={x:p.x,y:p.y,z:p.z};if(!l||!g||!mo.on)return;const dx=p.x-l.x,dy=p.y-l.y,dz=p.z-l.z;if(Math.hypot(dx,dy,dz)>.45)return; // the phone found itself again somewhere else
   const a=g.myaw,c=Math.cos(a),n=Math.sin(a),d=V((dx*c+dz*n)*x6.mul,0,(-dx*n+dz*c)*x6.mul);
