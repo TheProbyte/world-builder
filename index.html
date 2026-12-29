@@ -2879,18 +2879,21 @@ const moOff=()=>{removeEventListener('deviceorientation',moTurn);removeEventList
 const moForget=()=>{try{sessionStorage.removeItem(FILMAT)}catch{}};
 const moState=async()=>{try{const s=await mo.pm?.state?.('motion');return String(s?.state??s??'')}catch{return''}};
 async function moAsk(){if(mo.pm!==undefined||!globalThis.claude?.use)return;const late=new Promise(r=>setTimeout(r,5000,null));try{mo.pm=await Promise.race([claude.use('permissions'),late])}catch{mo.pm=null}mo.st=await moState()}
+/* the browser's own word on whether this page may read motion, or null where it has no say */
+const moMay=()=>{try{const p=document.permissionsPolicy||document.featurePolicy;return p?.allowsFeature?p.allowsFeature('accelerometer')&&p.allowsFeature('gyroscope'):null}catch{return null}};
 /* 'on', 'no' (refused), 'none' (this place has no motion) or 'tap' (iPhones want a fresh tap) */
 async function moOn(){
-  if(mo.on)return'on';if(!globalThis.DeviceOrientationEvent)return'none';let waited=false;
-  if(!mo.ok&&globalThis.claude?.use&&mo.st!=='granted'){
-    waited=true;await moAsk();if(mo.st==='unavailable')return'none';
+  mo.why='';  if(mo.on)return'on';if(!globalThis.DeviceOrientationEvent){mo.why='this browser has no motion sensors for pages';return'none'}let waited=false;
+  if(!mo.ok&&globalThis.claude?.use&&mo.st!=='granted'&&moMay()!==true){
+    waited=true;if(!mo.pm)mo.pm=undefined;await moAsk();if(mo.st==='unavailable'){mo.why='claude.ai says motion is unavailable here';return'none'}
     if(mo.pm?.request&&mo.st!=='granted'){const g=foot;try{if(g)sessionStorage.setItem(FILMAT,JSON.stringify({at:Date.now(),t,p:g.p.toArray(),yaw:g.yaw,tall:g.tall,f:g.f}))}catch{}
-      try{await mo.pm.request(['motion'])}catch{}mo.st=await moState();if(/denied|refused|declined/.test(mo.st)){moForget();return'no'}if(mo.st==='unavailable'){moForget();return'none'}}
+      try{await mo.pm.request(['motion'])}catch{}mo.st=await moState();if(/denied|refused|declined/.test(mo.st)){moForget();return'no'}if(mo.st==='unavailable'){moForget();mo.why='claude.ai says motion is unavailable here';return'none'}}
   }
   const ask=[globalThis.DeviceMotionEvent,DeviceOrientationEvent].filter(C=>C?.requestPermission);
-  if(ask.length&&!mo.ok)try{const a=await Promise.all(ask.map(C=>C.requestPermission()));if(a.some(x=>x!=='granted'))return'no'}catch{return waited?'tap':'none'}
+  if(ask.length&&!mo.ok)try{const a=await Promise.all(ask.map(C=>C.requestPermission()));if(a.some(x=>x!=='granted'))return'no'}catch(e){if(waited&&!mo.tapped){mo.tapped=true;return'tap'}mo.why='the browser refused: '+String(e?.message||e?.name||e).slice(0,120);return'none'}
+  if(moMay()===false){mo.why='claude.ai did not pass motion on to this page';return'none'}
   if(!foot)return'none';mo.on=true;mo.q=null;mo.base=null;addEventListener('deviceorientation',moTurn);addEventListener('devicemotion',moShake);
-  for(let i=0;i<24&&!mo.q;i++)await new Promise(r=>setTimeout(r,50));if(!mo.q){moOff();return'none'}if(!foot){moOff();return'none'}mo.ok=true;return'on';
+  for(let i=0;i<50&&!mo.q;i++)await new Promise(r=>setTimeout(r,50));if(!mo.q){moOff();mo.why='motion is allowed, but no sensor readings arrived';return'none'}if(!foot){moOff();return'none'}mo.ok=true;return'on';
 }
 async function moTry(film){
   if(mo.busy||rec||!foot)return;mo.busy=true;let a;try{a=await moOn()}finally{mo.busy=false}if(!foot)return;
@@ -2898,7 +2901,7 @@ async function moTry(film){
   const thumbs=film?'<button data-act="filmThumbs">Film with my thumbs</button>':'',h=(b,x)=>dialog(`<h2>${b}</h2>${x}`);
   if(a==='tap')h('Ready to move',`<p>Your phone may ask to use motion. Choose Allow.</p><div class="row"><button class="go" data-act="${film?'filmGo':'moGo'}">Start</button></div>`);
   else if(a==='no')h('Motion is turned off for this page',`<p>To move the camera with your phone, allow motion. Reload this page and tap Film again. If it does not ask, look for the page’s Permissions menu on claude.ai.</p><div class="row">${thumbs}<button data-act="closeDlg">Close</button></div>`);
-  else h('Phone motion does not reach this page here','<p>The Claude app does not let pages feel the phone move. It works in the phone’s own browser:</p><ol><li>Save this world, so it is in your account.</li><li>Open this page on claude.ai in Safari or Chrome.</li><li>Open the world from Worlds, tap Walk, then Film.</li></ol>'+`<div class="row">${thumbs}<button data-act="closeDlg">Close</button></div>`);
+  else{const app=!!globalThis.claude?.use;h('Phone motion is not reaching this page',`<p>Reason: ${esc(mo.why||'unknown')}.</p>${app?'<p>The Claude app and some browsers built on Android WebView are not given motion by claude.ai. Chrome or Safari should be. Save this world first, open this page there, then pick the world in Worlds.</p>':''}<div class="row">${thumbs}<button data-act="closeDlg">Close</button></div>`)}
 }
 Object.assign(ACT,{walkFilm:()=>moTry(true),walkMotion:()=>{if(mo.on){moOff();walkUI();wake()}else moTry(false)},filmGo:()=>{$('dlg').close();moTry(true)},moGo:()=>{$('dlg').close();moTry(false)},filmThumbs:()=>{$('dlg').close();walkRec()}});
 function filmBack(){ // allowing motion reloads the page: stand where the person stood
