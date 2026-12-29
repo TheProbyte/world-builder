@@ -10,12 +10,34 @@ Open `index.html` in Chrome, Edge or Safari. There is nothing to install, but it
 
 ## Workflow
 
-1. **Scenes**: open a starter (street, dialogue, chase, drive-by, empty), a scene made for you, or one you saved.
-2. **+**: add people, cars, walls, props and landscape (sea, rocks, pines, hills). Drag them into place.
+1. **Worlds**: open a starter (street, dialogue, chase, drive-by, empty), a world made for you, or one you saved.
+2. **+**: add people, cars, walls, props, boats and landscape (sea, open ocean, rocks, trees, islands). Drag them into place.
 3. **Draw path**: select a person and click spots on the ground. They walk or run there on their own. Or press **Record** and drag them while time runs. Pick a **Walk style** and a **Body** for each person in the Object tab; the prompt describes the walk in words.
 4. **Camera**: look through the shot camera, drag to frame it, then pick a move such as push in, circle or slide.
 5. **New shot**: cut to a new camera at the playhead.
 6. **Export**: make the MP4, say who each coloured stand-in becomes, and copy the prompt.
+
+## One world, many scenes
+
+A world is one place. It holds as many **scenes** as you like (up to 40), and each scene has its own people, timing, shots and exported video. Press **Scenes** to see them as a grid or a list, switch, rename, reorder or delete them. A new scene can:
+
+- **carry on from the end** of the current one, with everyone and everything where that scene left it
+- be a **copy**, to try another version
+- be the **same place without people**
+
+The land and trees are shared by all scenes. Everything else belongs to its scene, unless you press **Put in every scene** in the Object tab.
+
+## Size and measurements
+
+One square is 1 m, or one block. An adult is 2 m tall. The ground and sea run to the horizon, land can be shaped over about 4 x 4 km, and things can stand up to 2 km from the middle. Sizes and distances show while you drag or resize; press **M** to keep them on.
+
+## Land and trees
+
+**Shape the land** (T) raises, lowers, smooths and flattens the ground, paints it (sand, grass, rock, earth, snow, road) and plants pines, leafy trees, palms, bushes, tall grass or rocks. Set the brush size, strength, density and plant size. Hold Shift for the opposite. Up to 12,000 plants per world.
+
+## Your own objects
+
+Select several things and press **Ctrl+G** to group them. **Make one object** joins them so they move, scale and follow paths as one. **Save as my object** also keeps it under **+** for every world. **Break apart** gives the pieces back. **Travels with** lets a person ride in a boat, and **Float on the waves** makes it bob.
 
 ## Export format
 
@@ -31,12 +53,12 @@ In Camera view, the buttons under the picture set what one finger does: Orbit, L
 
 ## Saving
 
-**Save** (Ctrl+S) adds the scene to the Scenes gallery. When the page runs as a claude.ai artifact, saved scenes also sync to your Claude account, so a scene saved on a phone shows up on a computer and the other way round. The unsaved scene you are working on stays on its own device. If two devices change the same scene, both versions are kept.
+**Save** (Ctrl+S) keeps the whole world, with all its scenes, in the Worlds gallery. When the page runs as a claude.ai artifact, saved worlds and objects also sync to your Claude account, so a world saved on a phone shows up on a computer and the other way round. The unsaved world you are working on stays on its own device. If two devices change the same world, both versions are kept.
 
-Opened as a local file, scenes stay in that browser. For a backup, or to move one by hand, use Save file and Open file in the Scene tab.
+Opened as a local file, worlds stay in that browser. For a backup, or to move one by hand, use Save file and Open file in the Scene tab.
 
-Syncing needs the artifact's `db` and `user` capabilities. Each scene is one document under `data/users/<id>`, which only that person can read, at most 256 KB each.
+Syncing needs the artifact's `db` and `user` capabilities. Each world is one document under `data/users/<id>`, which only that person can read, at most 256 KB each. A typical world is around 40 KB. One with more than about a square kilometre of sculpted hills can pass the limit and then stays on its device.
 
-## Adding a built-in scene
+## Adding a built-in world
 
-Add an entry to `SCENES` in `index.html`. It appears in the gallery under "Made for you". `coast` is the worked example: it places objects from pixel positions measured in a photo.
+Add an entry to `SCENES` in `index.html`. It appears in the gallery under "Made for you". `coast` is the worked example: it places objects from pixel positions measured in a photo. `coastworld` builds four scenes on top of it.
